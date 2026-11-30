@@ -88,6 +88,7 @@ final class CatalogoDePermissoes
             ]],
             'portal' => ['titulo' => 'Portal do motorista', 'permissoes' => [
                 'portal.acessar' => 'Acessar o portal do motorista',
+                'portal.registrar_viagens' => 'Registrar viagens pelo portal (ficam aguardando conferência)',
             ]],
             'usuarios' => ['titulo' => 'Usuários e papéis', 'permissoes' => [
                 'usuarios.ver' => 'Ver usuários',

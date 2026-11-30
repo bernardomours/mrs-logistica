@@ -80,7 +80,7 @@
         @elseif ($futura)
             <x-ui.alert tipo="aviso">Semana futura: ainda não pode ser fechada.</x-ui.alert>
         @elseif ($resumo->viagensPendentes > 0)
-            <x-ui.alert tipo="aviso">Há {{ $resumo->viagensPendentes }} viagem(ns) planejada(s) ou em trânsito nesta semana. Conclua ou cancele antes de fechar.</x-ui.alert>
+            <x-ui.alert tipo="aviso">Há {{ $resumo->viagensPendentes }} viagem(ns) aguardando conferência, planejada(s) ou em trânsito nesta semana. Confirme, conclua ou cancele antes de fechar.</x-ui.alert>
         @endif
     </div>
 

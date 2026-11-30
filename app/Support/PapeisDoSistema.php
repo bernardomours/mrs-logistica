@@ -20,7 +20,7 @@ final class PapeisDoSistema
         'financeiro' => ['rotulo' => 'Financeiro', 'descricao' => 'Tarifas, comissões, fechamentos e relatórios.'],
         'operacional' => ['rotulo' => 'Operacional', 'descricao' => 'Lança viagens, abastecimentos e manutenções das suas filiais.'],
         'consulta' => ['rotulo' => 'Consulta', 'descricao' => 'Somente leitura, sem valores financeiros.'],
-        'motorista' => ['rotulo' => 'Motorista', 'descricao' => 'Portal do motorista. Criado pelo cadastro de motoristas; não pode ser alterado.'],
+        'motorista' => ['rotulo' => 'Motorista', 'descricao' => 'Portal do motorista: vê os próprios dados e registra viagens. Criado pelo cadastro de motoristas; não pode ser alterado.'],
     ];
 
     /** @return array<int, string> */

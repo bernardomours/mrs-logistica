@@ -58,7 +58,7 @@ class ResumoSemanal
             viagens: $viagens,
             abastecimentos: $abastecimentos,
             qtdViagens: $concluidas->count(),
-            viagensPendentes: $viagens->filter(fn (Viagem $v) => in_array($v->status, [ViagemStatus::Planejada, ViagemStatus::EmTransito], true))->count(),
+            viagensPendentes: $viagens->filter(fn (Viagem $v) => in_array($v->status, ViagemStatus::emAberto(), true))->count(),
             faturamento: $faturamento,
             comissao: $comissao,
             valorAPagar: $comissao,
@@ -211,6 +211,7 @@ class ResumoSemanal
                 'status' => $v->status->rotulo(),
                 'badge' => $v->status->tipoDeBadge(),
                 'concluida' => $v->status->contaNosTotais(),
+                'a_definir' => $v->status === ViagemStatus::Pendente && Dinheiro::comparar((string) $v->valor_frete, '0') <= 0,
                 'frete' => (string) $v->valor_frete,
                 'comissao' => (string) $v->comissao_valor,
             ])->values()->all();

@@ -36,10 +36,16 @@
 
         {{-- Alertas --}}
         @php
-            $temAlerta = $preventivas->isNotEmpty() || ($semanasPendentes?->isNotEmpty() ?? false) || ($inconsistencias ?? 0) > 0;
+            $temAlerta = $aguardandoConferencia > 0 || $preventivas->isNotEmpty() || ($semanasPendentes?->isNotEmpty() ?? false) || ($inconsistencias ?? 0) > 0;
         @endphp
         @if ($temAlerta)
             <div class="mb-6 space-y-2">
+                @if ($aguardandoConferencia > 0)
+                    <x-ui.alert tipo="aviso">
+                        <strong>{{ $aguardandoConferencia }}</strong> {{ $aguardandoConferencia === 1 ? 'viagem registrada pelo motorista aguarda' : 'viagens registradas por motoristas aguardam' }} conferência.
+                        <a href="{{ route('viagens.index', ['status' => 'pendente']) }}" wire:navigate class="font-medium underline">Conferir viagens</a>
+                    </x-ui.alert>
+                @endif
                 @if ($semanasPendentes?->isNotEmpty())
                     <x-ui.alert tipo="aviso">
                         <strong>{{ $semanasPendentes->count() }}</strong> semana(s) de motorista com movimento ainda sem fechamento (últimas 8 semanas).

@@ -40,7 +40,7 @@ class FecharSemana
 
         if ($resumo->viagensPendentes > 0) {
             throw ValidationException::withMessages([
-                'semana' => "Há {$resumo->viagensPendentes} viagem(ns) planejada(s) ou em trânsito nesta semana. Conclua ou cancele antes de fechar.",
+                'semana' => "Há {$resumo->viagensPendentes} viagem(ns) aguardando conferência, planejada(s) ou em trânsito nesta semana. Confirme, conclua ou cancele antes de fechar.",
             ]);
         }
 

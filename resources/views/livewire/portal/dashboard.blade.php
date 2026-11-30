@@ -6,6 +6,12 @@
 @endphp
 
 <div class="space-y-4">
+    @can('portal.registrar_viagens')
+        <a href="{{ route('portal.viagens.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
+            <x-ui.icon name="plus" class="size-4" /> Registrar viagem
+        </a>
+    @endcan
+
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-gray-500">Olá, <strong class="text-tinta">{{ $primeiroNome }}</strong>. Este é o panorama das suas viagens e da sua comissão.</p>
 
@@ -129,5 +135,5 @@
         @include('livewire.portal._viagens', ['viagens' => $mesResumo->viagens, 'prefixo' => $mesChave, 'vazio' => 'Nenhuma viagem neste mês.'])
     @endif
 
-    <p class="px-1 text-center text-xs text-gray-400">Somente consulta. Dúvidas sobre valores: fale com o escritório.</p>
+    <p class="px-1 text-center text-xs text-gray-400">Viagens que você registra são conferidas pelo escritório. Dúvidas sobre valores: fale com o escritório.</p>
 </div>

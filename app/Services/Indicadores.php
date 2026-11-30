@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ViagemStatus;
 use App\Models\Abastecimento;
 use App\Models\FechamentoSemanal;
 use App\Models\Manutencao;
@@ -52,6 +53,12 @@ class Indicadores
             // Média ponderada do período (Σ km ÷ Σ litros dos abastecimentos de tanque cheio com média).
             'media' => bccomp((string) $a->litros_media, '0', 3) > 0 ? Dinheiro::dividir((string) $a->km_media, (string) $a->litros_media, 2) : null,
         ];
+    }
+
+    /** Viagens registradas por motoristas que ainda aguardam a conferência do escritório (escopo de filial). */
+    public function viagensAguardandoConferencia(): int
+    {
+        return Viagem::query()->where('status', ViagemStatus::Pendente->value)->count();
     }
 
     /**

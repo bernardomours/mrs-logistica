@@ -85,7 +85,7 @@ class Index extends Component
             ->whereIn('motorista_id', Motorista::query()->select('id'))
             ->selectRaw('motorista_id, count(*) as lancadas')
             ->selectRaw('sum(case when status = ? then 1 else 0 end) as concluidas', [ViagemStatus::Concluida->value])
-            ->selectRaw('sum(case when status in (?, ?) then 1 else 0 end) as pendentes', [ViagemStatus::Planejada->value, ViagemStatus::EmTransito->value])
+            ->selectRaw('sum(case when status in (?, ?, ?) then 1 else 0 end) as pendentes', array_map(fn (ViagemStatus $s) => $s->value, ViagemStatus::emAberto()))
             ->selectRaw('coalesce(sum(case when status = ? then valor_frete else 0 end), 0) as frete', [ViagemStatus::Concluida->value])
             ->selectRaw('coalesce(sum(case when status = ? then comissao_valor else 0 end), 0) as comissao', [ViagemStatus::Concluida->value])
             ->groupBy('motorista_id')->get()->keyBy('motorista_id');

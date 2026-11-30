@@ -3,6 +3,7 @@
 namespace App\Livewire\Viagens;
 
 use App\Actions\Viagens\CancelarViagem;
+use App\Actions\Viagens\ConfirmarViagem;
 use App\Actions\Viagens\ExcluirViagem;
 use App\Enums\ViagemStatus;
 use App\Livewire\Concerns\EmiteToast;
@@ -15,6 +16,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -78,6 +80,24 @@ class Index extends Component
         $this->resetPage();
     }
 
+    /** Confere uma viagem registrada pelo motorista: passa a concluída e entra no faturamento e na comissão. */
+    public function confirmar(int $id): void
+    {
+        $viagem = Viagem::query()->findOrFail($id);
+
+        Gate::authorize('update', $viagem);
+
+        try {
+            app(ConfirmarViagem::class)->handle($viagem, Auth::user());
+        } catch (ValidationException $e) {
+            $this->toast($e->validator->errors()->first(), 'erro');
+
+            return;
+        }
+
+        $this->toast('Viagem confirmada.');
+    }
+
     public function cancelar(int $id): void
     {
         $viagem = Viagem::query()->findOrFail($id);
@@ -134,6 +154,7 @@ class Index extends Component
         return view('livewire.viagens.index', [
             'viagens' => $viagens,
             'totais' => $totais,
+            'aguardandoConferencia' => Viagem::query()->where('status', ViagemStatus::Pendente->value)->count(),
             'motoristas' => Motorista::query()->orderBy('nome')->get(['id', 'nome']),
             'veiculos' => Veiculo::query()->orderBy('placa')->get(['id', 'placa']),
             'statusOpcoes' => ViagemStatus::cases(),

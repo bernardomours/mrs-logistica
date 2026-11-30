@@ -99,7 +99,7 @@
                 </tbody>
             </table>
             @if ($resumo->viagensPendentes > 0)
-                <p class="aviso">{{ $resumo->viagensPendentes }} {{ $resumo->viagensPendentes === 1 ? 'viagem planejada ou em trânsito não está' : 'viagens planejadas ou em trânsito não estão' }} incluída(s) nos totais.</p>
+                <p class="aviso">{{ $resumo->viagensPendentes }} {{ $resumo->viagensPendentes === 1 ? 'viagem ainda não concluída não está' : 'viagens ainda não concluídas não estão' }} incluída(s) nos totais.</p>
             @endif
 
             <h2>Abastecimentos</h2>

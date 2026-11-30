@@ -9,6 +9,13 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    @if ($aguardandoConferencia > 0 && $status !== 'pendente')
+        <x-ui.alert tipo="aviso" class="mb-6">
+            <strong>{{ $aguardandoConferencia }}</strong> {{ $aguardandoConferencia === 1 ? 'viagem registrada pelo motorista aguarda' : 'viagens registradas por motoristas aguardam' }} conferência.
+            <button type="button" wire:click="$set('status', 'pendente')" class="font-medium underline">Ver agora</button>
+        </x-ui.alert>
+    @endif
+
     <x-ui.filtros placeholder="Origem ou destino" descricao="Filtre por período, motorista, veículo ou situação." :tem-filtros="$this->temFiltros">
         <x-slot:filtro>
             <x-ui.field label="Situação" name="status">
@@ -62,7 +69,7 @@
         @if ($viagens->isEmpty())
             <x-ui.vazio icone="route" titulo="Nenhuma viagem encontrada" :filtrado="$this->temFiltros" dica="Lance a primeira viagem para começar." />
         @else
-            <div class="hidden overflow-x-auto md:block">
+            <div class="hidden overflow-x-auto xl:block">
                 <table class="tabela">
                     <thead>
                         <tr>
@@ -88,7 +95,11 @@
                                 <td class="text-gray-600">{{ $viagem->motorista->nome }}<span class="block text-xs text-gray-500">{{ $viagem->veiculo->placa_formatada }}</span></td>
                                 @can('viagens.ver_valores')
                                     <td class="text-right whitespace-nowrap">
-                                        R$ {{ \App\Support\Numero::formatar($viagem->valor_frete) }}
+                                        @if ($viagem->status === \App\Enums\ViagemStatus::Pendente && bccomp((string) $viagem->valor_frete, '0', 2) <= 0)
+                                            <span class="text-amber-700">A definir</span>
+                                        @else
+                                            R$ {{ \App\Support\Numero::formatar($viagem->valor_frete) }}
+                                        @endif
                                         @if ($viagem->divergeDaTarifa())
                                             <span class="block text-xs text-amber-700" title="Tarifa: R$ {{ \App\Support\Numero::formatar($viagem->tarifa->valor_frete) }}">≠ tarifa</span>
                                         @endif
@@ -99,6 +110,11 @@
                                 @endcan
                                 <td><x-ui.badge :tipo="$viagem->status->tipoDeBadge()">{{ $viagem->status->rotulo() }}</x-ui.badge></td>
                                 <td class="text-right whitespace-nowrap">
+                                    @if ($viagem->status === \App\Enums\ViagemStatus::Pendente)
+                                        @can('update', $viagem)
+                                            <button type="button" wire:click="confirmar({{ $viagem->id }})" wire:confirm="Confirmar esta viagem? Ela passa a entrar no faturamento e na comissão." class="btn btn-link"><x-ui.icon name="check" class="size-4" /> Confirmar</button>
+                                        @endcan
+                                    @endif
                                     @can('update', $viagem)
                                         <a href="{{ route('viagens.edit', $viagem) }}" wire:navigate class="btn btn-link"><x-ui.icon name="pencil" class="size-4" /> Editar</a>
                                     @endcan
@@ -115,7 +131,7 @@
                 </table>
             </div>
 
-            <ul class="divide-y divide-borda md:hidden">
+            <ul class="divide-y divide-borda xl:hidden">
                 @foreach ($viagens as $viagem)
                     <li wire:key="viagem-card-{{ $viagem->id }}" @class(['space-y-3 p-4', 'opacity-60' => $viagem->estaCancelada()])>
                         <div class="flex items-start justify-between gap-3">
@@ -130,6 +146,9 @@
                             @can('viagens.ver_valores')<span class="text-base font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($viagem->valor_frete) }}</span>@endcan
                             @can('comissoes.ver')<x-ui.badge>Comissão R$ {{ \App\Support\Numero::formatar($viagem->comissao_valor) }}</x-ui.badge>@endcan
                             <div class="ml-auto flex gap-2">
+                                @if ($viagem->status === \App\Enums\ViagemStatus::Pendente)
+                                    @can('update', $viagem)<button type="button" wire:click="confirmar({{ $viagem->id }})" wire:confirm="Confirmar esta viagem?" class="btn btn-primario">Confirmar</button>@endcan
+                                @endif
                                 @can('update', $viagem)<a href="{{ route('viagens.edit', $viagem) }}" wire:navigate class="btn btn-secundario">Editar</a>@endcan
                                 @can('cancelar', $viagem)<button type="button" wire:click="cancelar({{ $viagem->id }})" wire:confirm="Cancelar esta viagem?" class="btn btn-perigo">Cancelar</button>@endcan
                             </div>

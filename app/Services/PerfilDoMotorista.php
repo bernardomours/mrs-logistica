@@ -23,6 +23,22 @@ class PerfilDoMotorista
     }
 
     /**
+     * O caminhão do motorista para registrar viagens: o veículo ligado a ele no cadastro (padrão) ou, sem ele, o último
+     * que usou. Só vale se estiver ativo e na mesma filial do motorista (RN-19).
+     */
+    public function veiculoDoMotorista(Motorista $motorista): ?Veiculo
+    {
+        $vinculado = Veiculo::withoutGlobalScope(FilialScope::class)
+            ->where('motorista_padrao_id', $motorista->id)->where('ativo', true)->orderBy('placa')->first();
+
+        $veiculo = $vinculado ?? $this->ultimoUsado($motorista)->first();
+
+        return $veiculo !== null && $veiculo->ativo && (int) $veiculo->filial_id === (int) $motorista->filial_id
+            ? $veiculo
+            : null;
+    }
+
+    /**
      * @return array{
      *     dados: array<string, mixed>,
      *     filial: array<string, ?string>,

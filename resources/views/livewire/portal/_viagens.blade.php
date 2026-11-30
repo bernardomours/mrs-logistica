@@ -14,10 +14,14 @@
                         <x-ui.badge :tipo="$viagem['badge']">{{ $viagem['status'] }}</x-ui.badge>
                     </div>
                     <p class="text-sm text-gray-500">{{ $viagem['data']->translatedFormat('D, d/m/Y') }}</p>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-600">Frete R$ {{ Numero::formatar($viagem['frete']) }}</span>
-                        <span class="font-semibold text-roxo-700">Comissão R$ {{ Numero::formatar($viagem['comissao']) }}</span>
-                    </div>
+                    @if ($viagem['a_definir'] ?? false)
+                        <p class="text-sm text-amber-700">Frete a definir pelo escritório.</p>
+                    @else
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Frete R$ {{ Numero::formatar($viagem['frete']) }}</span>
+                            <span class="font-semibold text-roxo-700">Comissão R$ {{ Numero::formatar($viagem['comissao']) }}</span>
+                        </div>
+                    @endif
                 </li>
             @endforeach
         </ul>

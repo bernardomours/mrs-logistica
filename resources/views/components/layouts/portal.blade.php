@@ -6,6 +6,7 @@
     $filial = $motorista?->filial;
     $itens = [
         ['rota' => 'portal.dashboard', 'rotulo' => 'Dashboard', 'icone' => 'grid'],
+        ['rota' => 'portal.viagens', 'rotulo' => 'Viagens', 'icone' => 'route'],
         ['rota' => 'portal.abastecimentos', 'rotulo' => 'Abastecimentos', 'icone' => 'fuel'],
         ['rota' => 'portal.dados', 'rotulo' => 'Dados pessoais', 'icone' => 'user'],
     ];
@@ -70,7 +71,7 @@
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-4 pb-4">
             @foreach ($itens as $item)
-                @php($ativo = request()->routeIs($item['rota']))
+                @php($ativo = request()->routeIs($item['rota'], $item['rota'].'.*'))
                 <a href="{{ route($item['rota']) }}" wire:navigate x-on:click="aberto = false"
                    @class([
                        'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',

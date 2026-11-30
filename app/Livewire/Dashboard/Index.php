@@ -92,6 +92,7 @@ class Index extends Component
             'consumo' => $usuario->can('abastecimentos.ver') ? app(ConsumoPorVeiculo::class)->linhas($periodo)->sortByDesc(fn ($l) => (float) $l['litros'])->take(5)->values() : collect(),
             'preventivas' => $usuario->can('manutencoes.ver') ? app(AlertasDePreventiva::class)->handle() : collect(),
             'inconsistencias' => $usuario->can('relatorios.ver') ? app(Inconsistencias::class)->linhas($periodo)->count() : null,
+            'aguardandoConferencia' => $usuario->can('viagens.ver') ? $indicadores->viagensAguardandoConferencia() : 0,
             'semanasPendentes' => $usuario->can('fechamentos.ver') ? $indicadores->semanasSemFechamento() : null,
         ]);
     }
