@@ -225,7 +225,7 @@ class PapeisTest extends TestCase
 
         $this->assertSame(['viagens.ver'], Role::findByName('gestor')->permissions->pluck('name')->all());
         $this->assertTrue(Role::findByName('admin')->hasPermissionTo('papeis.gerenciar'));
-        $this->assertEqualsCanonicalizing(['portal.acessar', 'portal.registrar_viagens'], Role::findByName('motorista')->permissions->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['portal.acessar'], Role::findByName('motorista')->permissions->pluck('name')->all());
     }
 
     public function test_rotulos_dos_papeis_padrao_em_portugues(): void

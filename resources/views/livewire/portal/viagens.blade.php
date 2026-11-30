@@ -6,11 +6,9 @@
         :anterior="'irParaSemana(\''.$anterior.'\')'" :proximo="$ehAtual ? null : 'irParaSemana(\''.$proxima.'\')'"
         :atual="$ehAtual ? null : 'irParaSemana(\''.$semanaAtualChave.'\')'" atual-rotulo="Ir para a semana atual" />
 
-    @can('portal.registrar_viagens')
-        <a href="{{ route('portal.viagens.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
-            <x-ui.icon name="plus" class="size-4" /> Registrar viagem
-        </a>
-    @endcan
+    <a href="{{ route('portal.viagens.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
+        <x-ui.icon name="plus" class="size-4" /> Registrar viagem
+    </a>
 
     <div class="grid grid-cols-2 gap-3">
         <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">

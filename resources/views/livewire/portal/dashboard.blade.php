@@ -6,11 +6,9 @@
 @endphp
 
 <div class="space-y-4">
-    @can('portal.registrar_viagens')
-        <a href="{{ route('portal.viagens.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
-            <x-ui.icon name="plus" class="size-4" /> Registrar viagem
-        </a>
-    @endcan
+    <a href="{{ route('portal.viagens.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
+        <x-ui.icon name="plus" class="size-4" /> Registrar viagem
+    </a>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-gray-500">Olá, <strong class="text-tinta">{{ $primeiroNome }}</strong>. Este é o panorama das suas viagens e da sua comissão.</p>

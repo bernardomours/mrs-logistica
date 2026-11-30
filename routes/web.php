@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('can:portal.acessar')->prefix('motorista')->group(function () {
             Route::get('/', Portal\Dashboard::class)->name('portal.dashboard');
             Route::get('/viagens', Portal\Viagens::class)->name('portal.viagens');
-            Route::get('/viagens/registrar', Portal\RegistrarViagem::class)->middleware('can:portal.registrar_viagens')->name('portal.viagens.registrar');
+            Route::get('/viagens/registrar', Portal\RegistrarViagem::class)->name('portal.viagens.registrar');
             Route::get('/abastecimentos', Portal\Abastecimentos::class)->name('portal.abastecimentos');
             Route::get('/dados-pessoais', Portal\DadosPessoais::class)->name('portal.dados');
         });

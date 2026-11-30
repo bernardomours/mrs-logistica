@@ -10,7 +10,6 @@ use App\Services\PerfilDoMotorista;
 use App\Services\SugestorDeFrete;
 use App\Support\Dinheiro;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -30,14 +29,13 @@ class RegistrarViagem extends Component
     public function mount(): void
     {
         $this->autorizarPortal();
-        abort_unless(Auth::user()->can('portal.registrar_viagens'), 403);
 
         $this->form->data_viagem = now()->toDateString();
     }
 
     public function registrar(): void
     {
-        abort_unless(Auth::user()->can('portal.registrar_viagens'), 403);
+        $this->autorizarPortal();
 
         $this->form->registrar();
 

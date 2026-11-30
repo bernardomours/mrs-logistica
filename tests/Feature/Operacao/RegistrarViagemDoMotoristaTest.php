@@ -102,7 +102,6 @@ class RegistrarViagemDoMotoristaTest extends TestCase
             ->set('form.data_viagem', '2026-11-17')
             ->set('form.origem_local_id', (string) $this->origem->id)
             ->set('form.destino_local_id', (string) $this->destino->id)
-            ->set('form.observacoes', 'Carga de melão')
             ->call('registrar')
             ->assertHasNoErrors()->assertRedirect(route('portal.viagens'));
 
@@ -116,7 +115,7 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         $this->assertSame('6.00', (string) $viagem->comissao_percentual);
         $this->assertSame('269.50', (string) $viagem->comissao_valor);
         $this->assertSame($this->acesso->id, $viagem->created_by);
-        $this->assertSame('Carga de melão', $viagem->observacoes);
+        $this->assertNull($viagem->observacoes);
     }
 
     public function test_viagem_pendente_nao_entra_nos_totais_e_aparece_na_lista_do_motorista(): void
@@ -258,20 +257,22 @@ class RegistrarViagemDoMotoristaTest extends TestCase
 
     // ----- Segurança -----
 
-    public function test_so_motorista_com_a_permissao_acessa_e_registra(): void
+    public function test_todo_motorista_do_portal_acessa_e_registra_sem_permissao_extra(): void
     {
+        $this->assertSame(['portal.acessar'], $this->acesso->getAllPermissions()->pluck('name')->all());
+
         $this->actingAs($this->acesso)->get(route('portal.viagens.registrar'))->assertOk();
-        $this->actingAs($this->acesso)->get(route('portal.viagens'))->assertOk();
+        $this->actingAs($this->acesso)->get(route('portal.viagens'))->assertOk()->assertSee('Registrar viagem');
+        $this->actingAs($this->acesso)->get(route('portal.dashboard'))->assertOk()->assertSee('Registrar viagem');
+    }
 
-        $this->acesso->revokePermissionTo('portal.registrar_viagens');
+    public function test_usuario_sem_acesso_ao_portal_nao_registra(): void
+    {
         $this->acesso->roles()->detach();
-        $this->acesso->givePermissionTo('portal.acessar');
+        $this->acesso->syncPermissions([]);
 
-        $semPermissao = $this->acesso->fresh();
-        $this->actingAs($semPermissao)->get(route('portal.viagens.registrar'))->assertForbidden();
-
-        $this->expectException(AuthorizationException::class);
-        app(RegistrarViagemDoMotorista::class)->handle($semPermissao, $this->dados());
+        $semAcesso = $this->acesso->fresh();
+        $this->actingAs($semAcesso)->get(route('portal.viagens.registrar'))->assertForbidden();
     }
 
     public function test_usuario_do_painel_nao_registra_viagem_do_motorista(): void

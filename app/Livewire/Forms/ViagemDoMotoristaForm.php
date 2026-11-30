@@ -7,7 +7,7 @@ use App\Models\Viagem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-/** Formulário do motorista para registrar uma viagem: só data, rota e uma observação. O resto é decidido no servidor. */
+/** Formulário do motorista para registrar uma viagem: só data e rota. O resto é decidido no servidor. */
 class ViagemDoMotoristaForm extends FormularioBase
 {
     public string $data_viagem = '';
@@ -16,8 +16,6 @@ class ViagemDoMotoristaForm extends FormularioBase
 
     public string $destino_local_id = '';
 
-    public string $observacoes = '';
-
     /** @return array<string, mixed> */
     protected function rules(): array
     {
@@ -25,7 +23,6 @@ class ViagemDoMotoristaForm extends FormularioBase
             'data_viagem' => ['required', 'date', 'before_or_equal:today'],
             'origem_local_id' => ['required', Rule::exists('locais', 'id')],
             'destino_local_id' => ['required', Rule::exists('locais', 'id'), 'different:origem_local_id'],
-            'observacoes' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -36,7 +33,6 @@ class ViagemDoMotoristaForm extends FormularioBase
             'data_viagem' => 'data da viagem',
             'origem_local_id' => 'origem',
             'destino_local_id' => 'destino',
-            'observacoes' => 'observações',
         ];
     }
 
@@ -48,7 +44,6 @@ class ViagemDoMotoristaForm extends FormularioBase
             'data_viagem' => $this->data_viagem,
             'origem_local_id' => (int) $this->origem_local_id,
             'destino_local_id' => (int) $this->destino_local_id,
-            'observacoes' => $this->observacoes !== '' ? $this->observacoes : null,
         ]));
     }
 }

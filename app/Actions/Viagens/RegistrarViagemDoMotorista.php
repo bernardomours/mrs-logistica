@@ -30,14 +30,10 @@ class RegistrarViagemDoMotorista
     ) {}
 
     /**
-     * @param  array{data_viagem: string, origem_local_id: int, destino_local_id: int, observacoes?: ?string}  $dados
+     * @param  array{data_viagem: string, origem_local_id: int, destino_local_id: int}  $dados
      */
     public function handle(User $usuario, array $dados): Viagem
     {
-        if (! $usuario->can('portal.registrar_viagens')) {
-            throw new AuthorizationException('Você não tem permissão para registrar viagens.');
-        }
-
         $motorista = $this->perfil->motoristaDoUsuario($usuario)
             ?? throw new AuthorizationException('Seu usuário não está vinculado a um motorista.');
 
@@ -97,7 +93,6 @@ class RegistrarViagemDoMotorista
             'comissao_percentual' => $percentual,
             'comissao_valor' => Dinheiro::percentual($frete, $percentual),
             'status' => ViagemStatus::Pendente->value,
-            'observacoes' => filled($dados['observacoes'] ?? null) ? trim((string) $dados['observacoes']) : null,
         ]);
         $viagem->created_by = $usuario->id;
         $viagem->save();

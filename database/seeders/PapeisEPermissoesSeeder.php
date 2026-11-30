@@ -38,7 +38,7 @@ class PapeisEPermissoesSeeder extends Seeder
             ['comissoes.ver', 'comissoes.editar'],
             $crud('fechamentos', ['ver', 'fechar', 'reabrir', 'pagar']),
             ['relatorios.ver', 'relatorios.exportar', 'dashboard.ver'],
-            ['portal.acessar', 'portal.registrar_viagens'],
+            ['portal.acessar'],
             $crud('usuarios', ['ver', 'criar', 'editar', 'desativar', 'excluir']),
             ['papeis.gerenciar', 'auditoria.ver', 'importacao.executar', 'configuracoes.editar'],
         );
@@ -91,7 +91,7 @@ class PapeisEPermissoesSeeder extends Seeder
                 $somenteVer,
                 fn ($p) => ! str_ends_with($p, '.ver_valores') && ! in_array($p, ['usuarios.ver', 'auditoria.ver', 'comissoes.ver'], true)
             )),
-            'motorista' => ['portal.acessar', 'portal.registrar_viagens'],
+            'motorista' => ['portal.acessar'],
         ];
     }
 
@@ -102,7 +102,7 @@ class PapeisEPermissoesSeeder extends Seeder
      */
     public static function obsoletas(): array
     {
-        return ['clientes.ver', 'clientes.criar', 'clientes.editar', 'clientes.excluir'];
+        return ['clientes.ver', 'clientes.criar', 'clientes.editar', 'clientes.excluir', 'portal.registrar_viagens'];
     }
 
     public function run(): void
