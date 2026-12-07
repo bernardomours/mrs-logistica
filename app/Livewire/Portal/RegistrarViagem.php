@@ -8,7 +8,9 @@ use App\Livewire\Forms\ViagemDoMotoristaForm;
 use App\Models\Local;
 use App\Services\PerfilDoMotorista;
 use App\Services\SugestorDeFrete;
+use App\Services\TravaDeSemana;
 use App\Support\Dinheiro;
+use App\Support\SemanaIso;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -51,9 +53,22 @@ class RegistrarViagem extends Component
 
         return view('livewire.portal.registrar-viagem', [
             'veiculo' => $veiculo,
+            'dataMinima' => $this->dataMinima(),
             'locais' => Local::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'previa' => $this->previa((string) $motorista->comissao_percentual),
         ]);
+    }
+
+    /** Primeiro dia ainda aceito: semanas que já terminaram estão travadas (RN-24). */
+    private function dataMinima(): string
+    {
+        $semana = SemanaIso::atual();
+
+        if (! app(TravaDeSemana::class)->semanaEncerrada($semana->anterior()->inicio)) {
+            $semana = $semana->anterior();
+        }
+
+        return $semana->inicio->toDateString();
     }
 
     /**

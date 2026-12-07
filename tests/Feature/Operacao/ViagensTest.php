@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Operacao;
 
+use App\Actions\Viagens\AtualizarViagem;
+use App\Actions\Viagens\CancelarViagem;
+use App\Actions\Viagens\ConfirmarViagem;
 use App\Actions\Viagens\CriarViagem;
+use App\Actions\Viagens\ExcluirViagem;
 use App\Enums\ViagemStatus;
 use App\Livewire\Viagens\Create;
 use App\Livewire\Viagens\Edit;
@@ -105,6 +109,7 @@ class ViagensTest extends TestCase
 
     public function test_so_quem_tem_comissoes_editar_ajusta_o_percentual(): void
     {
+        $this->travelTo('2026-10-02');
         $admin = $this->usuarioComPapel('admin');
         $operacional = $this->usuarioComPapel('operacional', [$this->filial]);
 
@@ -310,6 +315,7 @@ class ViagensTest extends TestCase
 
     public function test_usuario_so_ve_viagens_da_sua_filial(): void
     {
+        $this->travelTo('2026-10-02');
         $admin = $this->usuarioComPapel('admin');
         $minha = app(CriarViagem::class)->handle($this->dados(), $admin);
 
@@ -321,6 +327,127 @@ class ViagensTest extends TestCase
         Livewire::actingAs($gerente)->test(Index::class)->assertSee('Stenyo')->assertDontSee($nomeDaOutra);
         $this->actingAs($gerente)->get(route('viagens.edit', $minha))->assertOk();
         $this->actingAs($gerente)->get(route('viagens.edit', $daOutra))->assertNotFound();
+    }
+
+    // ----- RN-24: trava automática quando a semana termina -----
+
+    public function test_semana_encerrada_trava_viagem_conferida_para_quem_nao_e_admin(): void
+    {
+        $this->travelTo('2026-10-02'); // semana 40 em andamento
+        $admin = $this->usuarioComPapel('admin');
+        $gerente = $this->usuarioComPapel('gerente_filial', [$this->filial]);
+        $viagem = app(CriarViagem::class)->handle($this->dados(), $admin);
+
+        $this->actingAs($gerente);
+        $this->assertTrue($gerente->can('update', $viagem), 'dentro da semana ainda edita');
+
+        $this->travelTo('2026-10-05'); // segunda: a semana 40 acabou
+        $viagem = $viagem->fresh();
+
+        $this->assertFalse($gerente->can('update', $viagem));
+        $this->assertFalse($gerente->can('cancelar', $viagem));
+        $this->actingAs($gerente)->get(route('viagens.edit', $viagem))->assertForbidden();
+
+        foreach ([
+            fn () => app(AtualizarViagem::class)->handle($viagem, $this->dados(['valor_frete' => '5000.00']), $gerente),
+            fn () => app(CancelarViagem::class)->handle($viagem, $gerente),
+            fn () => app(ExcluirViagem::class)->handle($viagem, $gerente),
+        ] as $tentativa) {
+            try {
+                $tentativa();
+                $this->fail('A trava por data deveria recusar.');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('data_viagem', $e->errors());
+            }
+        }
+        $this->assertSame('4491.69', (string) $viagem->fresh()->valor_frete);
+
+        $this->actingAs($admin);
+        $this->assertTrue($admin->can('update', $viagem));
+        $atualizada = app(AtualizarViagem::class)->handle($viagem, $this->dados(['valor_frete' => '5000.00']), $admin);
+        $this->assertSame('5000.00', (string) $atualizada->valor_frete);
+    }
+
+    public function test_nao_cria_nem_move_viagem_para_semana_encerrada_exceto_admin(): void
+    {
+        $this->travelTo('2026-10-02');
+        $admin = $this->usuarioComPapel('admin');
+        $gerente = $this->usuarioComPapel('gerente_filial', [$this->filial]);
+        $viagemDaSemana = app(CriarViagem::class)->handle($this->dados(['data_viagem' => '2026-10-02']), $admin);
+
+        $this->travelTo('2026-10-12'); // semana 42 em andamento; as 40 e 41 já acabaram
+
+        try {
+            app(CriarViagem::class)->handle($this->dados(['data_viagem' => '2026-10-08']), $gerente);
+            $this->fail('Criar em semana encerrada deveria ser recusado.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('data_viagem', $e->errors());
+        }
+
+        $naSemanaAtual = app(CriarViagem::class)->handle($this->dados(['data_viagem' => '2026-10-12']), $gerente);
+        $this->assertSame('2026-10-12', $naSemanaAtual->data_viagem->toDateString());
+
+        try {
+            app(AtualizarViagem::class)->handle($naSemanaAtual, $this->dados(['data_viagem' => '2026-10-08']), $gerente);
+            $this->fail('Mover para semana encerrada deveria ser recusado.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('data_viagem', $e->errors());
+        }
+
+        $retroativa = app(CriarViagem::class)->handle($this->dados(['data_viagem' => '2026-10-08']), $admin);
+        $this->assertSame('2026-10-08', $retroativa->data_viagem->toDateString());
+        $this->assertNotNull($viagemDaSemana->fresh());
+    }
+
+    public function test_viagem_ainda_nao_conferida_de_semana_encerrada_pode_ser_confirmada_ou_cancelada(): void
+    {
+        $this->travelTo('2026-10-02');
+        $admin = $this->usuarioComPapel('admin');
+        $gerente = $this->usuarioComPapel('gerente_filial', [$this->filial]);
+        $pendente = app(CriarViagem::class)->handle($this->dados(['status' => 'pendente']), $admin);
+        $outra = app(CriarViagem::class)->handle($this->dados(['status' => 'pendente', 'data_viagem' => '2026-10-02']), $admin);
+
+        $this->travelTo('2026-10-05');
+
+        $confirmada = app(ConfirmarViagem::class)->handle($pendente->fresh(), $gerente);
+        $this->assertSame(ViagemStatus::Concluida, $confirmada->status);
+        $this->assertFalse($gerente->can('update', $confirmada), 'depois de conferida, a semana encerrada trava a viagem');
+
+        $cancelada = app(CancelarViagem::class)->handle($outra->fresh(), $gerente);
+        $this->assertSame(ViagemStatus::Cancelada, $cancelada->status);
+    }
+
+    public function test_tolerancia_configuravel_adia_a_trava(): void
+    {
+        config(['frota.travar_semana_apos_dias' => 2]);
+        $this->travelTo('2026-10-02');
+        $admin = $this->usuarioComPapel('admin');
+        $gerente = $this->usuarioComPapel('gerente_filial', [$this->filial]);
+        $viagem = app(CriarViagem::class)->handle($this->dados(), $admin);
+        $this->actingAs($gerente);
+
+        $this->travelTo('2026-10-06'); // terça: ainda dentro da tolerância
+        $this->assertTrue($gerente->can('update', $viagem->fresh()));
+
+        $this->travelTo('2026-10-07'); // quarta: travou
+        $this->assertFalse($gerente->can('update', $viagem->fresh()));
+    }
+
+    public function test_mudar_a_tarifa_nao_altera_viagens_ja_registradas(): void
+    {
+        $this->travelTo('2026-10-02');
+        $admin = $this->usuarioComPapel('admin');
+        $tarifa = TarifaRota::factory()->create([
+            'origem_local_id' => $this->origem->id, 'destino_local_id' => $this->destino->id,
+            'valor_frete' => '4491.69', 'vigencia_inicio' => '2026-01-01',
+        ]);
+        $viagem = app(CriarViagem::class)->handle($this->dados(), $admin);
+
+        $tarifa->update(['valor_frete' => '9999.00']);
+
+        $viagem = $viagem->fresh();
+        $this->assertSame('4491.69', (string) $viagem->valor_frete);
+        $this->assertSame('269.50', (string) $viagem->comissao_valor);
     }
 
     public function test_quem_nao_ve_comissoes_nao_recebe_esses_dados(): void

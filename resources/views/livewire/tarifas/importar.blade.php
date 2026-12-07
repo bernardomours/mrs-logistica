@@ -8,7 +8,9 @@
     <x-ui.alert class="mb-6">
         <p class="font-medium">Como funciona</p>
         <ul class="mt-1 list-inside list-disc space-y-0.5 text-gray-600">
-            <li>Coluna <strong>A</strong> = origem, <strong>B</strong> = destino e <strong>C</strong> = valor do frete. A primeira linha pode ser o cabeçalho.</li>
+            <li>Pode enviar a <strong>tabela de fretes</strong> como ela é: o sistema lê as colunas <strong>Local de coleta</strong>, <strong>Local de entrega</strong> e <strong>Valor</strong> (mantenha o cabeçalho) e ignora as demais.</li>
+            <li>Nessa tabela, <strong>Porto de Natal</strong> entra como <strong>Natal</strong>, <strong>Cross Docking</strong> como <strong>Fortaleza</strong> e a palavra “Filial” sai do nome da coleta.</li>
+            <li>Também vale a planilha simples: coluna <strong>A</strong> = origem, <strong>B</strong> = destino e <strong>C</strong> = valor.</li>
             <li>Rota sem tarifa vigente é <strong>criada</strong>; se o valor mudou, a tarifa antiga é encerrada na véspera e uma <strong>nova</strong> começa na data de vigência (o histórico fica guardado); se o valor é o mesmo, <strong>nada muda</strong> — pode reenviar o mesmo arquivo com segurança.</li>
             <li>Origens e destinos que ainda não existem são <strong>cadastrados automaticamente</strong>.</li>
         </ul>
@@ -36,7 +38,7 @@
         </div>
 
         <div class="mt-6 flex justify-end">
-            <button type="button" wire:click="analisar" class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,arquivo" @disabled(! $arquivo)>
+            <button type="button" wire:click="analisar" class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,arquivo">
                 <span wire:loading.remove wire:target="analisar">Analisar planilha</span>
                 <span wire:loading wire:target="analisar">Analisando…</span>
             </button>
@@ -44,7 +46,7 @@
     </x-ui.card>
 
     @if ($analise)
-        @php($r = ($analise['resumo'] ?? []) + ['criar' => 0, 'atualizar' => 0, 'sem_alteracao' => 0, 'erro' => 0, 'locais_novos' => 0, 'a_encerrar' => 0])
+        @php($r = ($analise['resumo'] ?? []) + ['criar' => 0, 'atualizar' => 0, 'sem_alteracao' => 0, 'repetida' => 0, 'erro' => 0, 'locais_novos' => 0, 'a_encerrar' => 0])
 
         <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
             @foreach ([
@@ -61,6 +63,10 @@
                 </div>
             @endforeach
         </div>
+
+        @if ($r['repetida'])
+            <p class="mt-3 text-sm text-gray-500">{{ $r['repetida'] }} linha(s) repetem uma rota com o mesmo valor e contam uma vez só.</p>
+        @endif
 
         <x-ui.card title="2. Confira antes de importar" description="Nada foi gravado ainda. Linhas com erro serão ignoradas." class="mt-6" :flush="false">
             <x-slot:actions>
@@ -109,6 +115,7 @@
                                             @case('criar') <x-ui.badge tipo="sucesso">Nova</x-ui.badge> @break
                                             @case('atualizar') <x-ui.badge tipo="destaque">Atualizar</x-ui.badge> @break
                                             @case('sem_alteracao') <x-ui.badge>Sem alteração</x-ui.badge> @break
+                                            @case('repetida') <x-ui.badge>Repetida</x-ui.badge> @break
                                             @default <x-ui.badge tipo="erro">Erro</x-ui.badge> <span class="ml-1 text-xs text-red-700">{{ $linha['mensagem'] }}</span>
                                         @endswitch
                                         @if ($linha['acao'] !== 'erro' && $linha['mensagem'])

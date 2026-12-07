@@ -20,14 +20,9 @@ use Livewire\Component;
 #[Title('Dashboard')]
 class Index extends Component
 {
+    /** Chave de `PeriodoRelatorio::atalhosDoDashboard()`; sem escolha (ou inválida) vale o mês atual. */
     #[Url(history: true)]
-    public string $periodo = 'mes_atual';
-
-    #[Url(history: true)]
-    public string $de = '';
-
-    #[Url(history: true)]
-    public string $ate = '';
+    public string $periodo = '';
 
     /** Filial do filtro: id ou "todas". É a mesma filial ativa do seletor do menu (RN-18). */
     public string $filial = 'todas';
@@ -42,6 +37,14 @@ class Index extends Component
         }
 
         $this->filial = (string) ($filiais->selecionada() ?? 'todas');
+        $this->periodo = $this->periodoValido();
+    }
+
+    private function periodoValido(): string
+    {
+        return array_key_exists($this->periodo, PeriodoRelatorio::atalhosDoDashboard())
+            ? $this->periodo
+            : PeriodoRelatorio::chaveDoMes(now()->month);
     }
 
     /**
@@ -55,15 +58,6 @@ class Index extends Component
         $this->js('window.location.reload()');
     }
 
-    public function updatedPeriodo(): void
-    {
-        if ($this->periodo === 'personalizado' && $this->de === '' && $this->ate === '') {
-            $mes = PeriodoRelatorio::deAtalho('mes_atual');
-            $this->de = $mes->de();
-            $this->ate = $mes->ate();
-        }
-    }
-
     public function render(): View
     {
         $usuario = Auth::user();
@@ -72,8 +66,7 @@ class Index extends Component
             return view('livewire.dashboard.index', ['completo' => false]);
         }
 
-        $atalho = array_key_exists($this->periodo, PeriodoRelatorio::ATALHOS) ? $this->periodo : 'mes_atual';
-        $periodo = PeriodoRelatorio::deAtalho($atalho, $this->de, $this->ate);
+        $periodo = PeriodoRelatorio::deAtalho($this->periodoValido());
         $indicadores = app(Indicadores::class);
         $filiais = app(FilialAtual::class);
         $disponiveis = $filiais->disponiveis();
@@ -84,8 +77,7 @@ class Index extends Component
             'podeVerTodas' => $filiais->permitidas() === null || $disponiveis->count() > 1,
             'filialAtual' => $filiais->selecionada() !== null ? $disponiveis->firstWhere('id', $filiais->selecionada()) : null,
             'periodoEscolhido' => $periodo,
-            'atalhos' => PeriodoRelatorio::ATALHOS,
-            'atalhoAtual' => $atalho,
+            'atalhos' => PeriodoRelatorio::atalhosDoDashboard(),
             'parcial' => $indicadores->emAndamento($periodo),
             'kpis' => $indicadores->paraPeriodo($periodo),
             'topRotas' => $usuario->can('viagens.ver_valores') ? app(FaturamentoPorRota::class)->linhas($periodo)->take(5) : collect(),

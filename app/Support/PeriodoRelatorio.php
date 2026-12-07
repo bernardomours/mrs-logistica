@@ -20,9 +20,43 @@ final readonly class PeriodoRelatorio
         'personalizado' => 'Período personalizado',
     ];
 
+    private const MESES = [
+        1 => 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+    ];
+
     private const MAXIMO_DIAS = 366;
 
     public function __construct(public CarbonImmutable $inicio, public CarbonImmutable $fim) {}
+
+    /**
+     * Opções do filtro do Dashboard: semana atual, semana anterior e os meses de janeiro a dezembro.
+     * Um mês que ainda não chegou neste ano se refere ao do ano passado, por isso o rótulo traz o ano.
+     *
+     * @return array<string, string>
+     */
+    public static function atalhosDoDashboard(): array
+    {
+        $opcoes = ['semana_atual' => self::ATALHOS['semana_atual'], 'semana_anterior' => self::ATALHOS['semana_anterior']];
+
+        foreach (self::MESES as $mes => $nome) {
+            $opcoes[self::chaveDoMes($mes)] = $nome.'/'.self::anoDoMes($mes);
+        }
+
+        return $opcoes;
+    }
+
+    public static function chaveDoMes(int $mes): string
+    {
+        return sprintf('mes_%02d', $mes);
+    }
+
+    private static function anoDoMes(int $mes): int
+    {
+        $hoje = CarbonImmutable::today();
+
+        return $mes <= $hoje->month ? $hoje->year : $hoje->year - 1;
+    }
 
     public static function deAtalho(string $atalho, ?string $de = null, ?string $ate = null): self
     {
@@ -31,6 +65,12 @@ final readonly class PeriodoRelatorio
         // Semana ISO (segunda a domingo), igual à `SemanaIso`: o locale pt_BR do Carbon começaria no domingo.
         $semana = SemanaIso::deData($hoje);
         $anterior = $semana->anterior();
+
+        if (preg_match('/^mes_(0[1-9]|1[0-2])$/', $atalho, $partes)) {
+            $primeiroDia = CarbonImmutable::create(self::anoDoMes((int) $partes[1]), (int) $partes[1], 1);
+
+            return new self($primeiroDia, $primeiroDia->endOfMonth()->startOfDay());
+        }
 
         return match ($atalho) {
             'semana_atual' => new self($semana->inicio, $semana->fim),

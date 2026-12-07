@@ -25,10 +25,6 @@
                     @foreach ($atalhos as $chave => $rotulo)<option value="{{ $chave }}">{{ $rotulo }}</option>@endforeach
                 </select>
             </x-ui.field>
-            @if ($atalhoAtual === 'personalizado')
-                <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
-                <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
-            @endif
             <div class="flex items-end text-sm text-gray-500 sm:col-span-2 lg:col-span-1">
                 <p>{{ $filialAtual?->nome ?? ($podeVerTodas ? 'Todas as filiais' : $filiaisDisponiveis->first()?->nome) }} · {{ $periodoEscolhido->rotulo() }}@if ($parcial) · <span class="text-amber-700">período em andamento</span>@endif</p>
             </div>
@@ -61,7 +57,7 @@
                 @if (($inconsistencias ?? 0) > 0)
                     <x-ui.alert tipo="aviso">
                         <strong>{{ $inconsistencias }}</strong> ponto(s) para conferir neste período.
-                        <a href="{{ route('relatorios.show', ['relatorio' => 'inconsistencias', 'periodo' => $atalhoAtual, 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="font-medium underline">Ver inconsistências</a>
+                        <a href="{{ route('relatorios.show', ['relatorio' => 'inconsistencias', 'periodo' => 'personalizado', 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="font-medium underline">Ver inconsistências</a>
                     </x-ui.alert>
                 @endif
             </div>
@@ -146,7 +142,7 @@
                         </ul>
                     @endif
                     @can('relatorios.ver')
-                        <a href="{{ route('relatorios.show', ['relatorio' => 'consumo-por-veiculo', 'periodo' => $atalhoAtual, 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="btn btn-link mt-3">Ver relatório completo</a>
+                        <a href="{{ route('relatorios.show', ['relatorio' => 'consumo-por-veiculo', 'periodo' => 'personalizado', 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="btn btn-link mt-3">Ver relatório completo</a>
                     @endcan
                 </x-ui.card>
             @endcan

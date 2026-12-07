@@ -16,8 +16,8 @@
                 <input type="text" value="{{ $veiculo?->placa_formatada ?? 'Sem veículo ligado' }}" readonly class="campo bg-gray-50 text-gray-600">
             </x-ui.field>
 
-            <x-ui.field label="Data da viagem" name="form.data_viagem" :required="true">
-                <input type="date" wire:model.live="form.data_viagem" max="{{ now()->toDateString() }}" @class(['campo', 'campo-erro' => $errors->has('form.data_viagem')])>
+            <x-ui.field label="Data da viagem" name="form.data_viagem" :required="true" hint="Semanas que já terminaram ficam travadas. Para uma viagem antiga, fale com o escritório.">
+                <input type="date" wire:model.live="form.data_viagem" min="{{ $dataMinima }}" max="{{ now()->toDateString() }}" @class(['campo', 'campo-erro' => $errors->has('form.data_viagem')])>
             </x-ui.field>
 
             <x-ui.field label="Origem" name="form.origem_local_id" :required="true">

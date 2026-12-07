@@ -110,6 +110,9 @@
                                 @endcan
                                 <td><x-ui.badge :tipo="$viagem->status->tipoDeBadge()">{{ $viagem->status->rotulo() }}</x-ui.badge></td>
                                 <td class="text-right whitespace-nowrap">
+                                    @if ($viagem->travadaPorData() && ! $viagem->estaCancelada() && ! auth()->user()->can('fechamentos.reabrir'))
+                                        <span class="text-xs text-gray-500" title="A semana já terminou. Só um administrador altera.">Semana travada</span>
+                                    @endif
                                     @if ($viagem->status === \App\Enums\ViagemStatus::Pendente)
                                         @can('update', $viagem)
                                             <button type="button" wire:click="confirmar({{ $viagem->id }})" wire:confirm="Confirmar esta viagem? Ela passa a entrar no faturamento e na comissão." class="btn btn-link"><x-ui.icon name="check" class="size-4" /> Confirmar</button>
@@ -145,7 +148,10 @@
                         <div class="flex flex-wrap items-center gap-2">
                             @can('viagens.ver_valores')<span class="text-base font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($viagem->valor_frete) }}</span>@endcan
                             @can('comissoes.ver')<x-ui.badge>Comissão R$ {{ \App\Support\Numero::formatar($viagem->comissao_valor) }}</x-ui.badge>@endcan
-                            <div class="ml-auto flex gap-2">
+                            <div class="ml-auto flex items-center gap-2">
+                                @if ($viagem->travadaPorData() && ! $viagem->estaCancelada() && ! auth()->user()->can('fechamentos.reabrir'))
+                                    <span class="text-xs text-gray-500">Semana travada</span>
+                                @endif
                                 @if ($viagem->status === \App\Enums\ViagemStatus::Pendente)
                                     @can('update', $viagem)<button type="button" wire:click="confirmar({{ $viagem->id }})" wire:confirm="Confirmar esta viagem?" class="btn btn-primario">Confirmar</button>@endcan
                                 @endif

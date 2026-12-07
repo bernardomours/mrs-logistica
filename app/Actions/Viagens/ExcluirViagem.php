@@ -14,6 +14,7 @@ class ExcluirViagem
     public function handle(Viagem $viagem, User $usuario): void
     {
         $this->trava->garantirAberta($viagem->motorista_id, $viagem->data_viagem, 'data_viagem');
+        $this->trava->garantirViagemEditavel($usuario, $viagem);
 
         $viagem->updated_by = $usuario->id;
         $viagem->saveQuietly();

@@ -29,6 +29,7 @@ class CriarViagem
 
         self::validarRota($dados);
         $this->trava->garantirAberta($motorista->id, $dados['data_viagem'], 'data_viagem');
+        $this->trava->garantirDataLivre($usuario, $dados['data_viagem'], 'data_viagem');
 
         $percentual = $this->percentual($dados, (string) $motorista->comissao_percentual, $usuario);
         $tarifa = $this->sugestor->paraRota((int) $dados['origem_local_id'], (int) $dados['destino_local_id'], $dados['data_viagem']);

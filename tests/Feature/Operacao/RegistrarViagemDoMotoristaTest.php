@@ -255,6 +255,21 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         $this->registrar();
     }
 
+    public function test_semana_que_ja_terminou_esta_travada_para_o_motorista(): void
+    {
+        // Hoje é quarta, semana 47: a semana 46 (09 a 15/11) já acabou.
+        try {
+            $this->registrar(['data_viagem' => '2026-11-12']);
+            $this->fail('Registrar em semana encerrada deveria ser recusado.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('data_viagem', $e->errors());
+        }
+
+        $this->assertSame(0, $this->todasAsViagens()->count());
+
+        $this->actingAs($this->acesso)->get(route('portal.viagens.registrar'))->assertOk()->assertSee('min="2026-11-16"', false);
+    }
+
     // ----- Segurança -----
 
     public function test_todo_motorista_do_portal_acessa_e_registra_sem_permissao_extra(): void

@@ -139,6 +139,36 @@ class RelatoriosTest extends TestCase
         $this->assertEquals(366, $limitado->inicio->diffInDays($limitado->fim), 'limite de um ano');
     }
 
+    public function test_filtro_do_dashboard_tem_as_duas_semanas_e_os_doze_meses(): void
+    {
+        // Hoje é 18/11/2026: dezembro ainda não chegou, então é o de 2025.
+        $opcoes = PeriodoRelatorio::atalhosDoDashboard();
+
+        $this->assertSame(
+            ['semana_atual', 'semana_anterior', 'mes_01', 'mes_02', 'mes_03', 'mes_04', 'mes_05', 'mes_06', 'mes_07', 'mes_08', 'mes_09', 'mes_10', 'mes_11', 'mes_12'],
+            array_keys($opcoes),
+        );
+        $this->assertSame('Janeiro/2026', $opcoes['mes_01']);
+        $this->assertSame('Novembro/2026', $opcoes['mes_11']);
+        $this->assertSame('Dezembro/2025', $opcoes['mes_12']);
+
+        $p = fn (string $atalho) => PeriodoRelatorio::deAtalho($atalho)->de().' a '.PeriodoRelatorio::deAtalho($atalho)->ate();
+        $this->assertSame('2026-02-01 a 2026-02-28', $p('mes_02'));
+        $this->assertSame('2026-11-01 a 2026-11-30', $p('mes_11'));
+        $this->assertSame('2025-12-01 a 2025-12-31', $p('mes_12'));
+    }
+
+    public function test_dashboard_abre_no_mes_atual_e_ignora_periodo_antigo_da_url(): void
+    {
+        Livewire::actingAs($this->admin)->test(Dashboard::class)
+            ->assertSet('periodo', 'mes_11')
+            ->assertSee('Semana anterior')->assertSee('Janeiro/2026')
+            ->assertDontSee('Período personalizado')->assertDontSee('Últimos 30 dias');
+
+        Livewire::actingAs($this->admin)->withQueryParams(['periodo' => 'ultimos_30'])->test(Dashboard::class)
+            ->assertSet('periodo', 'mes_11');
+    }
+
     // ----- Relatórios com os números da planilha -----
 
     public function test_consumo_por_veiculo(): void
@@ -557,16 +587,16 @@ class RelatoriosTest extends TestCase
 
     // ----- Dashboard -----
 
-    public function test_dashboard_mostra_os_indicadores_do_periodo_da_planilha(): void
+    public function test_dashboard_mostra_os_indicadores_do_mes_escolhido(): void
     {
         $this->semearPlanilha();
 
         Livewire::actingAs($this->admin)->test(Dashboard::class)
-            ->set('periodo', 'personalizado')->set('de', '2026-09-28')->set('ate', '2026-10-18')
-            ->assertSee('53.779,11')                // faturamento das três semanas
-            ->assertSee('3.226,75')                 // comissões (com a semana 40 corrigida)
-            ->assertSee('21.017,71')                // combustível
-            ->assertSee('29.534,65')                // líquido
+            ->set('periodo', 'mes_10')
+            ->assertSee('42.608,84')                // faturamento de outubro
+            ->assertSee('2.556,53')                 // comissões de outubro
+            ->assertSee('18.261,71')                // combustível
+            ->assertSee('21.790,60')                // líquido
             ->assertSee('2,43')                     // média ponderada
             ->assertSee('Principais rotas')->assertSee('São Sabino/Apodi → Crossdocking/Fortaleza')
             ->assertSee('Consumo por veículo')->assertSee('ABC-1D23');
@@ -607,9 +637,9 @@ class RelatoriosTest extends TestCase
         $consulta = $this->usuarioComPapel('consulta', [$this->filial]);
 
         Livewire::actingAs($consulta)->test(Dashboard::class)
-            ->set('periodo', 'personalizado')->set('de', '2026-09-28')->set('ate', '2026-10-18')
-            ->assertSee('21.017,71')                        // combustível é visível
-            ->assertDontSee('53.779,11')->assertDontSee('3.226,75')->assertDontSee('29.534,65')
+            ->set('periodo', 'mes_10')
+            ->assertSee('18.261,71')                        // combustível é visível
+            ->assertDontSee('42.608,84')->assertDontSee('2.556,53')->assertDontSee('21.790,60')
             ->assertDontSee('Principais rotas');
     }
 
@@ -634,19 +664,19 @@ class RelatoriosTest extends TestCase
         $filialB = $this->filialComUmaViagem();
 
         $componente = Livewire::actingAs($this->admin)->test(Dashboard::class)
-            ->set('periodo', 'personalizado')->set('de', '2026-09-28')->set('ate', '2026-10-18')
+            ->set('periodo', 'mes_10')
             ->assertSet('filial', 'todas')
             ->assertSee('Todas as filiais')->assertSee('Filial Mossoró')->assertSee('Filial Fortaleza')
-            ->assertSee('54.779,11');                       // planilha da A + R$ 1.000,00 da B
+            ->assertSee('43.608,84');                       // outubro da A + R$ 1.000,00 da B
 
         $componente->set('filial', (string) $filialB->id)
-            ->assertSee('1.000,00')->assertDontSee('54.779,11')->assertDontSee('53.779,11');
+            ->assertSee('1.000,00')->assertDontSee('43.608,84')->assertDontSee('42.608,84');
         $this->assertSame($filialB->id, app(FilialAtual::class)->selecionada());
 
         $componente->set('filial', (string) $this->filial->id)
-            ->assertSee('53.779,11')->assertDontSee('54.779,11');
+            ->assertSee('42.608,84')->assertDontSee('43.608,84');
 
-        $componente->set('filial', 'todas')->assertSee('54.779,11');
+        $componente->set('filial', 'todas')->assertSee('43.608,84');
         $this->assertNull(app(FilialAtual::class)->selecionada());
     }
 
@@ -659,8 +689,8 @@ class RelatoriosTest extends TestCase
 
         Livewire::test(Dashboard::class)
             ->assertSet('filial', (string) $filialB->id)
-            ->set('periodo', 'personalizado')->set('de', '2026-09-28')->set('ate', '2026-10-18')
-            ->assertSee('1.000,00')->assertDontSee('53.779,11');
+            ->set('periodo', 'mes_10')
+            ->assertSee('1.000,00')->assertDontSee('42.608,84');
     }
 
     public function test_filtro_de_filial_nunca_amplia_o_acesso(): void
@@ -670,10 +700,10 @@ class RelatoriosTest extends TestCase
         $gestorDaA = $this->usuarioComPapel('gerente_filial', [$this->filial]);
 
         Livewire::actingAs($gestorDaA)->test(Dashboard::class)
-            ->set('periodo', 'personalizado')->set('de', '2026-09-28')->set('ate', '2026-10-18')
+            ->set('periodo', 'mes_10')
             ->assertDontSee('Filial Fortaleza')
             ->set('filial', (string) $filialB->id)
-            ->assertSee('53.779,11')->assertDontSee('54.779,11');
+            ->assertSee('42.608,84')->assertDontSee('43.608,84');
     }
 
     public function test_usuario_sem_dashboard_ver_ve_so_a_boas_vindas(): void
@@ -682,6 +712,6 @@ class RelatoriosTest extends TestCase
         $semPapel = User::factory()->create(['ativo' => true, 'deve_trocar_senha' => false]);
 
         Livewire::actingAs($semPapel)->test(Dashboard::class)
-            ->assertSee('Bem-vindo')->assertDontSee('Faturamento')->assertDontSee('53.779,11');
+            ->assertSee('Bem-vindo')->assertDontSee('Faturamento')->assertDontSee('42.608,84');
     }
 }

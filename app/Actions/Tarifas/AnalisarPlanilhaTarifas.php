@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * Também é usada por `ImportarTarifas`, que reanalisa no servidor antes de aplicar.
  *
  * Ações por linha: `criar` (rota sem tarifa vigente), `atualizar` (valor diferente),
- * `sem_alteracao` (valor igual) e `erro`.
+ * `sem_alteracao` (valor igual), `repetida` (mesma rota e valor de uma linha anterior; ignorada) e `erro`.
  *
  * @phpstan-type Linha array{linha: int, origem: string, destino: string, valor: ?string, valor_original: string}
  */
@@ -23,7 +23,7 @@ class AnalisarPlanilhaTarifas
      * @param  array<int, Linha>  $linhas
      * @return array{
      *     linhas: array<int, array<string, mixed>>,
-     *     resumo: array{criar: int, atualizar: int, sem_alteracao: int, erro: int, locais_novos: int, a_encerrar: int},
+     *     resumo: array{criar: int, atualizar: int, sem_alteracao: int, repetida: int, erro: int, locais_novos: int, a_encerrar: int},
      *     ausentes: array<int, array{id: int, rota: string}>
      * }
      */
@@ -48,6 +48,8 @@ class AnalisarPlanilhaTarifas
 
             $item = $linha + ['acao' => 'erro', 'valor_atual' => null, 'mensagem' => null, 'locais_novos' => []];
 
+            $anterior = $vistas[$rota] ?? null;
+
             $erro = match (true) {
                 $linha['origem'] === '' => 'Origem em branco.',
                 $linha['destino'] === '' => 'Destino em branco.',
@@ -55,16 +57,23 @@ class AnalisarPlanilhaTarifas
                 $origemChave === $destinoChave => 'Origem e destino são iguais.',
                 $linha['valor'] === null => 'Valor inválido: "'.$linha['valor_original'].'".',
                 (float) $linha['valor'] <= 0 => 'O valor precisa ser maior que zero.',
-                isset($vistas[$rota]) => 'Rota repetida (já informada na linha '.$vistas[$rota].').',
+                $anterior !== null && ($anterior['valor'] === null || bccomp($anterior['valor'], $linha['valor'], 2) !== 0) => 'Rota repetida com outro valor (já informada na linha '.$anterior['linha'].').',
                 default => null,
             };
 
             if ($origemChave !== '' && $destinoChave !== '') {
-                $vistas[$rota] ??= $linha['linha'];
+                $vistas[$rota] ??= ['linha' => $linha['linha'], 'valor' => $linha['valor']];
             }
 
             if ($erro !== null) {
                 $resultado[] = ['mensagem' => $erro] + $item;
+
+                continue;
+            }
+
+            // Tabelas de frete repetem a mesma rota (ex.: mesma fazenda em dois municípios): conta uma vez.
+            if ($anterior !== null) {
+                $resultado[] = ['acao' => 'repetida', 'mensagem' => 'Mesma rota e valor da linha '.$anterior['linha'].'.'] + $item;
 
                 continue;
             }
@@ -100,6 +109,7 @@ class AnalisarPlanilhaTarifas
                 'criar' => $this->contar($resultado, 'criar'),
                 'atualizar' => $this->contar($resultado, 'atualizar'),
                 'sem_alteracao' => $this->contar($resultado, 'sem_alteracao'),
+                'repetida' => $this->contar($resultado, 'repetida'),
                 'erro' => $this->contar($resultado, 'erro'),
                 'locais_novos' => count($locaisNovos),
                 'a_encerrar' => count($ausentes),
@@ -133,7 +143,7 @@ class AnalisarPlanilhaTarifas
      * (só as que começaram antes da nova vigência).
      *
      * @param  Collection<int, TarifaRota>  $vigentes
-     * @param  array<string, int>  $vistas
+     * @param  array<string, array{linha: int, valor: ?string}>  $vistas
      * @return array<int, array{id: int, rota: string}>
      */
     private function ausentes($vigentes, array $vistas, string $inicio): array

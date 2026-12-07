@@ -67,6 +67,7 @@ class RegistrarViagemDoMotorista
         }
 
         $this->trava->garantirAberta($motorista->id, $data, 'data_viagem');
+        $this->trava->garantirDataLivre($usuario, $data, 'data_viagem');
 
         $repetida = Viagem::withoutGlobalScope(FilialScope::class)
             ->where('motorista_id', $motorista->id)->whereDate('data_viagem', $data->toDateString())

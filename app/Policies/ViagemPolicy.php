@@ -20,21 +20,31 @@ class ViagemPolicy extends CadastroPolicy
         return app(TravaDeSemana::class)->semanaFechada($viagem->motorista_id, $viagem->data_viagem);
     }
 
+    /** RN-24: viagem conferida de semana que já terminou só muda na mão de quem pode reabrir fechamentos. */
+    private function travadaPorData(User $user, Viagem $viagem): bool
+    {
+        $trava = app(TravaDeSemana::class);
+
+        return $trava->viagemTravadaPorData($viagem) && ! $trava->podeAlterarSemanaEncerrada($user);
+    }
+
     /** Excluir (exclusão lógica) é uma permissão própria (RN-12). */
     public function delete(User $user, Model $modelo): bool
     {
-        return $user->can('viagens.excluir') && $this->acessa($modelo) && ! $this->semanaFechada($modelo);
+        return $user->can('viagens.excluir') && $this->acessa($modelo) && ! $this->semanaFechada($modelo) && ! $this->travadaPorData($user, $modelo);
     }
 
     /** Cancelar preserva o histórico; só viagens ainda não canceladas. */
     public function cancelar(User $user, Viagem $viagem): bool
     {
-        return $user->can('viagens.cancelar') && $this->acessa($viagem) && ! $viagem->estaCancelada() && ! $this->semanaFechada($viagem);
+        return $user->can('viagens.cancelar') && $this->acessa($viagem) && ! $viagem->estaCancelada()
+            && ! $this->semanaFechada($viagem) && ! $this->travadaPorData($user, $viagem);
     }
 
-    /** Viagem cancelada fica somente para consulta, e a de semana fechada também. */
+    /** Viagem cancelada fica somente para consulta, e a de semana fechada ou encerrada também. */
     public function update(User $user, Model $modelo): bool
     {
-        return parent::update($user, $modelo) && ! $modelo->estaCancelada() && ! $this->semanaFechada($modelo);
+        return parent::update($user, $modelo) && ! $modelo->estaCancelada()
+            && ! $this->semanaFechada($modelo) && ! $this->travadaPorData($user, $modelo);
     }
 }

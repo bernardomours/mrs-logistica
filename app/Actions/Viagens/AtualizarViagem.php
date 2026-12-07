@@ -40,6 +40,13 @@ class AtualizarViagem
         $this->trava->garantirAberta($viagem->motorista_id, $viagem->data_viagem, 'data_viagem');
         $this->trava->garantirAberta($motorista->id, $dados['data_viagem'], 'data_viagem');
 
+        // RN-24: viagem conferida de semana encerrada não muda; e nenhuma viagem é movida para semana encerrada.
+        $this->trava->garantirViagemEditavel($usuario, $viagem);
+
+        if ($viagem->data_viagem->toDateString() !== substr((string) $dados['data_viagem'], 0, 10)) {
+            $this->trava->garantirDataLivre($usuario, $dados['data_viagem'], 'data_viagem');
+        }
+
         $percentual = (string) $viagem->comissao_percentual;
 
         if ($motorista->id !== $viagem->motorista_id) {

@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\ViagemStatus;
 use App\Models\Abastecimento;
 use App\Models\FechamentoSemanal;
 use App\Models\Scopes\FilialScope;
+use App\Models\User;
+use App\Models\Viagem;
 use App\Support\SemanaIso;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Validation\ValidationException;
 
@@ -38,6 +42,58 @@ class TravaDeSemana
                 $campo => "A semana {$semana->semana}/{$semana->ano} deste motorista está fechada. Reabra o fechamento para alterar lançamentos.",
             ]);
         }
+    }
+
+    /**
+     * Trava automática por data: depois que a semana termina (domingo + `frota.travar_semana_apos_dias`),
+     * as viagens dela não mudam mais, nem de valor nem de situação, sem precisar fechar o acerto.
+     */
+    public function semanaEncerrada(DateTimeInterface|string $data): bool
+    {
+        $limite = SemanaIso::deData($data)->fim->addDays((int) config('frota.travar_semana_apos_dias', 0));
+
+        return CarbonImmutable::now()->startOfDay()->greaterThan($limite);
+    }
+
+    /** Quem pode reabrir fechamentos (administrador) também corrige semanas travadas por data. */
+    public function podeAlterarSemanaEncerrada(User $usuario): bool
+    {
+        return $usuario->can('fechamentos.reabrir');
+    }
+
+    /**
+     * Viagem concluída ou cancelada de semana encerrada. As ainda não conferidas (pendentes, planejadas, em trânsito)
+     * não entram: precisam poder ser confirmadas ou canceladas para a semana ser fechada.
+     */
+    public function viagemTravadaPorData(Viagem $viagem): bool
+    {
+        return in_array($viagem->status, [ViagemStatus::Concluida, ViagemStatus::Cancelada], true)
+            && $this->semanaEncerrada($viagem->data_viagem);
+    }
+
+    /** Recusa criar ou mover uma viagem para uma semana que já terminou (exceto administrador). */
+    public function garantirDataLivre(User $usuario, DateTimeInterface|string $data, string $campo): void
+    {
+        if ($this->semanaEncerrada($data) && ! $this->podeAlterarSemanaEncerrada($usuario)) {
+            throw $this->recusaPorData($data, $campo);
+        }
+    }
+
+    /** Recusa alterar, cancelar ou excluir uma viagem já conferida de semana encerrada (exceto administrador). */
+    public function garantirViagemEditavel(User $usuario, Viagem $viagem, string $campo = 'data_viagem'): void
+    {
+        if ($this->viagemTravadaPorData($viagem) && ! $this->podeAlterarSemanaEncerrada($usuario)) {
+            throw $this->recusaPorData($viagem->data_viagem, $campo);
+        }
+    }
+
+    private function recusaPorData(DateTimeInterface|string $data, string $campo): ValidationException
+    {
+        $semana = SemanaIso::deData($data);
+
+        return ValidationException::withMessages([
+            $campo => "A semana {$semana->semana}/{$semana->ano} já terminou e está travada. Só um administrador altera viagens dela.",
+        ]);
     }
 
     /**

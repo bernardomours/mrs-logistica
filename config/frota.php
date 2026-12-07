@@ -19,9 +19,19 @@ return [
     'preventiva_aviso_dias' => 15,
     'preventiva_aviso_km' => 1000,
 
+    // Trava automática das viagens (RN-24): a semana trava assim que termina (0 dias de tolerância). Aumente para
+    // dar mais dias ao escritório lançar atrasados (ex.: 2 = trava na quarta-feira).
+    'travar_semana_apos_dias' => 0,
+
     // Portal do motorista (RN-21): o acesso nasce com login = CPF e senha inicial = CPF. Ligue para exigir
     // que o motorista troque a senha no primeiro acesso (recomendado se o CPF for fácil de descobrir).
     'portal_forcar_troca_senha' => false,
+
+    // Importação da tabela de fretes (RN-22): "local de entrega" que começa com a chave entra com este nome.
+    'destinos_da_tabela_de_fretes' => [
+        'PORTO DE NATAL' => 'NATAL',
+        'CROSS DOCKING' => 'FORTALEZA',
+    ],
 
     // Combustíveis aceitos.
     'combustiveis' => [

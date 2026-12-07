@@ -16,6 +16,7 @@ class CancelarViagem
     {
         if (! $viagem->estaCancelada()) {
             $this->trava->garantirAberta($viagem->motorista_id, $viagem->data_viagem, 'data_viagem');
+            $this->trava->garantirViagemEditavel($usuario, $viagem);
 
             $viagem->status = ViagemStatus::Cancelada;
             $viagem->updated_by = $usuario->id;

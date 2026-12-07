@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ViagemStatus;
 use App\Models\Concerns\PertenceAFilial;
+use App\Services\TravaDeSemana;
 use App\Support\SemanaIso;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,6 +97,12 @@ class Viagem extends Model
     public function divergeDaTarifa(): bool
     {
         return $this->tarifa !== null && bccomp((string) $this->valor_frete, (string) $this->tarifa->valor_frete, 2) !== 0;
+    }
+
+    /** Viagem conferida de uma semana que já terminou (RN-24). */
+    public function travadaPorData(): bool
+    {
+        return app(TravaDeSemana::class)->viagemTravadaPorData($this);
     }
 
     public function estaCancelada(): bool

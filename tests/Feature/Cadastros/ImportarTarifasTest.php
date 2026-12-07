@@ -78,8 +78,111 @@ class ImportarTarifasTest extends TestCase
         $linhas = (new PlanilhaTarifas)->ler($tmp);
         unlink($tmp);
 
-        $this->assertSame('SÃO SABINO/APODI', $linhas[0]['origem']);
-        $this->assertSame('4491.69', $linhas[0]['valor']);
+        $this->assertSame(['SÃO SABINO', 'NATAL', '4616.33'], [$linhas[0]['origem'], $linhas[0]['destino'], $linhas[0]['valor']]);
+        $this->assertSame(['SÃO SABINO', 'FORTALEZA', '4394.74'], [$linhas[1]['origem'], $linhas[1]['destino'], $linhas[1]['valor']]);
+    }
+
+    /**
+     * Tabela de fretes como o usuário a recebe (45 linhas, 3 delas repetindo rota e valor).
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    private function tabelaDeFretes(): array
+    {
+        $linhas = [['IMPLEMENTO', 'EMBARCADOR', 'MUNICIPIO/UF', 'LOCAL DE COLETA', 'LOCAL DE ENTREGA', 'VALOR FRETE AGREGADOS (R$)']];
+        $adicionar = function (string $embarcador, string $municipio, string $coleta, string $entrega, string $valor) use (&$linhas) {
+            $linhas[] = ['CÂMARA FRIA 30 PALLETS', $embarcador, $municipio, $coleta, $entrega, 'R$ '.$valor];
+        };
+
+        // município, fazenda, valor até o porto de Natal, valor até o cross docking
+        $famosa = [
+            ['APODI - RN', 'BAIXA VERDE', '4.616,33', '4.394,74'], ['APODI - RN', 'SÃO SABINO', '4.616,33', '4.394,74'],
+            ['BARAÚNA - RN', 'BARAUNA/PH', '3.939,26', '2.769,80'], ['ICAPUÍ - CE', 'ICAPUÍ', '4.062,37', '2.991,38'],
+            ['ICAPUÍ - CE', 'FLAMENGO', '4.062,37', '2.991,38'], ['INAJÁ - PE', 'PRAQUIÓ', '6.893,71', '10.463,67'],
+            ['INAJÁ - PE', 'MOXOTÓ', '7.139,92', '10.217,47'], ['LIMOEIRO - CE', 'KM 60', '4.800,98', '2.708,24'],
+            ['PEDRINHAS - RN', 'PEDRINHAS', '1.784,98', '5.539,59'], ['LIMOEIRO - CE', 'MACACOS', '4.677,88', '2.646,69'],
+            ['MOSSORÓ - RN', 'PAULICEIA', '3.939,26', '2.954,45'], ['MOSSORÓ - RN', 'SANTA JULIA', '3.939,26', '2.831,35'],
+            ['RUSSAS - CE', 'RUSBANA', '4.616,33', '2.215,84'],
+        ];
+
+        foreach ($famosa as [$municipio, $fazenda, $natal]) {
+            $adicionar('AGRICOLA FAMOSA SA', $municipio, 'FILIAL '.$fazenda, 'PORTO DE NATAL', $natal);
+        }
+
+        $petrolina = ['SWEET FRUITS', 'COANA', 'ARGOFRUTA', 'EBRAZ', 'EL CIRUELO', 'BRASFRUIT', 'FOREVER FIVE', 'WORLD FREIGHT'];
+        $terceiros = [
+            ['BELEM SÃO FRANCISCO', 'AGRODAN', '9.712,75'], ['BELEM SÃO FRANCISCO', 'RIO FRUTAS', '9.712,75'],
+            ['ABARÉ - PE', 'AGRODAN', '9.712,75'], ['ABARÉ - PE', 'RIO FRUTAS', '9.712,75'],
+            ...array_map(fn (string $nome) => ['PETROLINA - PE', $nome, '11.694,69'], $petrolina),
+            ['ITABERABA - BA', 'ARGOFRUTA (LIMÃO)', '16.003,26'], ['IAÇU - BA', 'ARGOFRUTA (LIMÃO)', '16.003,26'],
+            ['AFONSO BEZERRA', 'AGRICOLA SALUTARIS', '3.016,00'], ['PATOS - PB', 'MOCO AGRICOLA', '5.933,52'],
+            ['BEBERIBE - CE', 'FINOBRASA AGROINDUSTRIAL', '5.539,59'], ['AFONSO BEZERRA', 'AGRICOLA POTIGUAR', '3.016,00'],
+        ];
+
+        foreach ($terceiros as [$municipio, $coleta, $valor]) {
+            $adicionar('TERCEIROS', $municipio, $coleta, 'PORTO DE NATAL', $valor);
+        }
+
+        foreach ($famosa as [$municipio, $fazenda, , $crossDocking]) {
+            $adicionar('AGRICOLA FAMOSA SA', $municipio, 'FILIAL '.$fazenda, 'CROSS DOCKING ITAITI', $crossDocking);
+        }
+
+        $adicionar('TERCEIROS', 'CRUZ DAS ALMAS', 'TAKAPÉ BRASIL LTDA', 'PORTO DE NATAL', '15.387,75');
+
+        return $linhas;
+    }
+
+    public function test_importa_a_tabela_de_fretes_como_ela_e(): void
+    {
+        $antiga = $this->tarifa('SÃO SABINO', 'NATAL', '4491.69');
+
+        $teste = $this->importar($this->tabelaDeFretes())->call('analisar')->assertHasNoErrors();
+
+        $resumo = $teste->get('analise')['resumo'];
+        $this->assertSame(41, $resumo['criar']);
+        $this->assertSame(1, $resumo['atualizar']);
+        $this->assertSame(3, $resumo['repetida']);
+        $this->assertSame(0, $resumo['erro']);
+        $teste->assertSee('contam uma vez só');
+
+        $teste->call('confirmar')->assertRedirect(route('tarifas.index'));
+
+        $this->assertSame(31, Local::count());
+        $this->assertSame(43, TarifaRota::count()); // 42 rotas + a versão antiga, guardada no histórico
+        $this->assertSame('2026-10-31', $antiga->fresh()->vigencia_fim->toDateString());
+        $this->assertSame(0, Local::where('nome', 'like', '%FILIAL%')->orWhere('nome', 'like', '%CROSS%')->orWhere('nome', 'like', '%PORTO%')->count());
+
+        $valor = fn (string $origem, string $destino) => TarifaRota::vigentesEm('2026-11-01')
+            ->whereHas('origem', fn ($q) => $q->where('nome', $origem))
+            ->whereHas('destino', fn ($q) => $q->where('nome', $destino))
+            ->sole()->valor_frete;
+
+        $this->assertSame('4616.33', $valor('SÃO SABINO', 'NATAL'));
+        $this->assertSame('4394.74', $valor('SÃO SABINO', 'FORTALEZA'));
+        $this->assertSame('11694.69', $valor('ARGOFRUTA', 'NATAL'));
+        $this->assertSame('16003.26', $valor('ARGOFRUTA (LIMÃO)', 'NATAL'));
+        $this->assertSame('15387.75', $valor('TAKAPÉ BRASIL LTDA', 'NATAL'));
+    }
+
+    public function test_tabela_de_fretes_com_titulo_acima_cabecalho_repetido_e_valor_numerico(): void
+    {
+        $cabecalho = ['Local de Coleta', 'Local de Entrega', "Valor Frete\nAgregados (R$)"];
+        $arquivo = $this->planilha([
+            ['TABELA DE FRETES - COLETA, ENTREGA E VALOR'],
+            [null],
+            $cabecalho,
+            ['Filial  Macacos', 'Cross-Docking Itaiti', 2646.69],
+            $cabecalho,
+            ['Agrodan', 'Porto de Natal', 9712.75],
+            ['Observação: valores para agregados'],
+        ]);
+
+        $linhas = (new PlanilhaTarifas)->ler($arquivo->getRealPath());
+
+        $this->assertSame(
+            [['Macacos', 'FORTALEZA', '2646.69'], ['Agrodan', 'NATAL', '9712.75'], ['Observação: valores para agregados', '', null]],
+            array_map(fn (array $l) => [$l['origem'], $l['destino'], $l['valor']], $linhas),
+        );
     }
 
     public function test_le_cabecalho_valores_numericos_e_texto_em_formato_brasileiro(): void
