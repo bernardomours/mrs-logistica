@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header eyebrow="MRS / Cadastros / Tarifas de rota" title="Importar planilha" subtitle="Crie e atualize várias tarifas de uma vez a partir de uma planilha do Excel.">
+    <x-ui.page-header eyebrow="MRS / Cadastros / Tarifas de rota" title="Importar tarifas" subtitle="Crie e atualize várias tarifas de uma vez a partir de uma planilha ou de uma foto da tabela.">
         <x-slot:actions>
             <a href="{{ route('tarifas.index') }}" wire:navigate class="btn btn-secundario">Voltar às tarifas</a>
         </x-slot:actions>
@@ -11,18 +11,29 @@
             <li>Pode enviar a <strong>tabela de fretes</strong> como ela é: o sistema lê as colunas <strong>Local de coleta</strong>, <strong>Local de entrega</strong> e <strong>Valor</strong> (mantenha o cabeçalho) e ignora as demais.</li>
             <li>Nessa tabela, <strong>Porto de Natal</strong> entra como <strong>Natal</strong>, <strong>Cross Docking</strong> como <strong>Fortaleza</strong> e a palavra “Filial” sai do nome da coleta.</li>
             <li>Também vale a planilha simples: coluna <strong>A</strong> = origem, <strong>B</strong> = destino e <strong>C</strong> = valor.</li>
+            <li>Sem a planilha, envie uma <strong>foto da tabela</strong>: o sistema lê a imagem e mostra o que entendeu para você conferir.</li>
             <li>Rota sem tarifa vigente é <strong>criada</strong>; se o valor mudou, a tarifa antiga é encerrada na véspera e uma <strong>nova</strong> começa na data de vigência (o histórico fica guardado); se o valor é o mesmo, <strong>nada muda</strong> — pode reenviar o mesmo arquivo com segurança.</li>
             <li>Origens e destinos que ainda não existem são <strong>cadastrados automaticamente</strong>.</li>
         </ul>
         <p class="mt-2"><a href="{{ route('tarifas.modelo') }}" class="font-medium text-roxo-700 underline">Baixar planilha-modelo</a></p>
     </x-ui.alert>
 
-    <x-ui.card title="1. Escolha a planilha" description="Arquivos .xlsx, .xls ou .csv de até 5 MB.">
+    @php($campoDeArquivo = 'block w-full rounded-lg border border-borda bg-white text-sm file:mr-4 file:border-0 file:bg-roxo-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-roxo-700 hover:file:bg-roxo-100 disabled:opacity-60')
+
+    <x-ui.card title="1. Envie a tabela" description="Uma planilha ou, se não tiver a planilha na hora, uma foto da tabela.">
         <div class="grid gap-5 sm:grid-cols-2">
-            <x-ui.field label="Planilha" name="arquivo" :required="true" class="sm:col-span-2">
-                <input type="file" wire:model="arquivo" accept=".xlsx,.xls,.csv"
-                       class="block w-full rounded-lg border border-borda bg-white text-sm file:mr-4 file:border-0 file:bg-roxo-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-roxo-700 hover:file:bg-roxo-100">
+            <x-ui.field label="Planilha" name="arquivo" hint="Arquivos .xlsx, .xls ou .csv de até 5 MB." class="sm:col-span-2">
+                <input type="file" wire:model="arquivo" wire:key="arquivo-{{ $versaoDosCampos }}" accept=".xlsx,.xls,.csv" class="{{ $campoDeArquivo }}">
                 <div wire:loading wire:target="arquivo" class="mt-1 text-xs text-gray-500">Enviando arquivo…</div>
+            </x-ui.field>
+
+            <x-ui.field label="Ou foto da tabela" name="foto" class="sm:col-span-2"
+                        :hint="$leituraPorFotoDisponivel
+                            ? 'Foto ou print em JPG, PNG ou WEBP, até 10 MB. A imagem é enviada à Anthropic (Claude) para ser lida.'
+                            : 'A leitura por foto ainda não está ligada: falta a chave ANTHROPIC_API_KEY no arquivo .env do servidor.'">
+                <input type="file" wire:model="foto" wire:key="foto-{{ $versaoDosCampos }}" accept="image/jpeg,image/png,image/webp"
+                       class="{{ $campoDeArquivo }}" @disabled(! $leituraPorFotoDisponivel)>
+                <div wire:loading wire:target="foto" class="mt-1 text-xs text-gray-500">Enviando foto…</div>
             </x-ui.field>
 
             <x-ui.field label="Vigente a partir de" name="vigencia_inicio" :required="true" hint="Data em que os valores novos passam a valer.">
@@ -37,16 +48,46 @@
             </label>
         </div>
 
+        @php($lerAFoto = $foto && ! $planilhaDaFoto)
+
         <div class="mt-6 flex justify-end">
-            <button type="button" wire:click="analisar" class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,arquivo">
-                <span wire:loading.remove wire:target="analisar">Analisar planilha</span>
+            <button type="button" wire:click="{{ $lerAFoto ? 'lerFoto' : 'analisar' }}" wire:key="botao-{{ $lerAFoto ? 'foto' : 'planilha' }}"
+                    class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,lerFoto,arquivo,foto">
+                <span wire:loading.remove wire:target="analisar,lerFoto">{{ $lerAFoto ? 'Ler foto' : 'Analisar planilha' }}</span>
                 <span wire:loading wire:target="analisar">Analisando…</span>
+                <span wire:loading wire:target="lerFoto">Lendo a foto… pode levar até 1 minuto</span>
             </button>
         </div>
     </x-ui.card>
 
     @if ($analise)
         @php($r = ($analise['resumo'] ?? []) + ['criar' => 0, 'atualizar' => 0, 'sem_alteracao' => 0, 'repetida' => 0, 'erro' => 0, 'locais_novos' => 0, 'a_encerrar' => 0])
+
+        @if ($planilhaDaFoto)
+            <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-medium">Lido da foto por inteligência artificial: compare cada valor com a imagem antes de confirmar.</p>
+                <p class="mt-1 text-xs">Antes de encerrar as tarifas ausentes, confira se a foto mostra a tabela inteira.</p>
+
+                @if ($observacoes)
+                    <ul class="mt-2 list-inside list-disc text-xs">
+                        @foreach ($observacoes as $indice => $observacao)
+                            <li wire:key="observacao-{{ $indice }}">{{ $observacao }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                <button type="button" wire:click="baixarPlanilhaDaFoto" class="mt-3 min-h-11 font-medium underline">
+                    Baixar a planilha lida (para corrigir e enviar de novo)
+                </button>
+
+                @if ($foto?->isPreviewable())
+                    <details class="mt-1">
+                        <summary class="min-h-11 cursor-pointer py-3 font-medium">Ver a foto enviada</summary>
+                        <img src="{{ $foto->temporaryUrl() }}" alt="Foto da tabela de fretes enviada" class="mt-1 max-w-full rounded-lg border border-amber-200">
+                    </details>
+                @endif
+            </div>
+        @endif
 
         <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
             @foreach ([
@@ -147,7 +188,7 @@
 
         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" wire:click="cancelar" class="btn btn-secundario">Cancelar</button>
-            <button type="button" wire:click="confirmar" wire:confirm="Importar a planilha agora?" class="btn btn-primario"
+            <button type="button" wire:click="confirmar" wire:confirm="{{ $planilhaDaFoto ? 'Conferiu os valores com a foto? Importar agora?' : 'Importar a planilha agora?' }}" class="btn btn-primario"
                     wire:loading.attr="disabled" wire:target="confirmar" @disabled($this->totalDeMudancas() === 0)>
                 <span wire:loading.remove wire:target="confirmar">Confirmar importação</span>
                 <span wire:loading wire:target="confirmar">Importando…</span>

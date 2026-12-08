@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // Leitura da tabela de fretes por foto. Sem a chave, o recurso fica desligado.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
