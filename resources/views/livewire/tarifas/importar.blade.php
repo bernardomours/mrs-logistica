@@ -50,13 +50,24 @@
 
         @php($lerAFoto = $foto && ! $planilhaDaFoto)
 
-        <div class="mt-6 flex justify-end">
-            <button type="button" wire:click="{{ $lerAFoto ? 'lerFoto' : 'analisar' }}" wire:key="botao-{{ $lerAFoto ? 'foto' : 'planilha' }}"
-                    class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,lerFoto,arquivo,foto">
-                <span wire:loading.remove wire:target="analisar,lerFoto">{{ $lerAFoto ? 'Ler foto' : 'Analisar planilha' }}</span>
-                <span wire:loading wire:target="analisar">Analisando…</span>
-                <span wire:loading wire:target="lerFoto">Lendo a foto… pode levar até 1 minuto</span>
-            </button>
+        @if ($lendo)
+            <div wire:poll.3s="verificarLeitura" role="status" class="mt-6 rounded-xl border border-borda bg-roxo-50 p-4 text-sm text-roxo-700">
+                <p class="font-medium">Lendo a foto…</p>
+                <p class="mt-1 text-xs">Pode levar alguns minutos. Deixe esta página aberta: o resultado aparece sozinho.</p>
+            </div>
+        @endif
+
+        <div class="mt-6 flex justify-end gap-3">
+            @if ($lendo)
+                <button type="button" wire:click="cancelar" wire:key="botao-cancelar-leitura" class="btn btn-secundario">Cancelar leitura</button>
+            @else
+                <button type="button" wire:click="{{ $lerAFoto ? 'lerFoto' : 'analisar' }}" wire:key="botao-{{ $lerAFoto ? 'foto' : 'planilha' }}"
+                        class="btn btn-primario" wire:loading.attr="disabled" wire:target="analisar,lerFoto,arquivo,foto">
+                    <span wire:loading.remove wire:target="analisar,lerFoto">{{ $lerAFoto ? 'Ler foto' : 'Analisar planilha' }}</span>
+                    <span wire:loading wire:target="analisar">Analisando…</span>
+                    <span wire:loading wire:target="lerFoto">Enviando…</span>
+                </button>
+            @endif
         </div>
     </x-ui.card>
 

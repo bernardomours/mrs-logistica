@@ -96,7 +96,8 @@ class LeitorDeTabelaPorFoto
                     ['type' => 'image', 'source' => ['type' => 'base64', 'mediaType' => $tipo, 'data' => base64_encode($conteudo)]],
                     ['type' => 'text', 'text' => 'Transcreva a tabela de fretes desta imagem.'],
                 ]]],
-                outputConfig: ['format' => ['type' => 'json_schema', 'schema' => $this->esquema()]],
+                // Transcrever uma tabela não pede raciocínio longo: responde mais rápido e custa menos.
+                outputConfig: ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => $this->esquema()]],
                 fallbacks: 'default',
                 betas: ['server-side-fallback-2026-07-01'],
             );

@@ -4,12 +4,14 @@ namespace App\Livewire\Tarifas;
 
 use App\Actions\Tarifas\AnalisarPlanilhaTarifas;
 use App\Actions\Tarifas\ImportarTarifas;
+use App\Actions\Tarifas\LerFotoDeTarifas;
 use App\Livewire\Concerns\EmiteToast;
 use App\Models\TarifaRota;
 use App\Services\LeitorDeTabelaPorFoto;
 use App\Services\PlanilhaTarifas;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +26,8 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function Illuminate\Support\defer;
+
 #[Layout('components.layouts.app')]
 #[Title('Importar tarifas de rota')]
 class Importar extends Component
@@ -34,6 +38,9 @@ class Importar extends Component
 
     /** Cada leitura de foto é cobrada pela API: limite por usuário e por hora. */
     private const LEITURAS_POR_HORA = 20;
+
+    /** Depois disso a tela desiste de esperar (a API tem até duas tentativas de 150 segundos). */
+    private const ESPERA_MAXIMA_EM_SEGUNDOS = 360;
 
     /** @var TemporaryUploadedFile|null */
     public $arquivo = null;
@@ -48,6 +55,13 @@ class Importar extends Component
     /** @var array<int, string> Pontos que a leitura da foto marcou para conferir. */
     #[Locked]
     public array $observacoes = [];
+
+    /** Planilha que está sendo montada em segundo plano a partir da foto. */
+    #[Locked]
+    public ?string $lendo = null;
+
+    #[Locked]
+    public ?int $lendoDesde = null;
 
     /** Troca a chave dos campos de arquivo para que apareçam vazios. */
     public int $versaoDosCampos = 0;
@@ -132,8 +146,44 @@ class Importar extends Component
         $destino = self::PASTA_DAS_LEITURAS.'/'.Str::uuid().'.xlsx';
 
         RateLimiter::hit($limite, 3600);
-        $this->observacoes = app(LeitorDeTabelaPorFoto::class)->converter($this->foto->getRealPath(), $disco->path($destino));
-        $this->planilhaDaFoto = $destino;
+        $this->analise = null;
+        $this->lendo = $destino;
+        $this->lendoDesde = now()->timestamp;
+
+        $foto = $this->foto->getRealPath();
+
+        defer(fn () => app(LerFotoDeTarifas::class)->handle($foto, $destino));
+    }
+
+    /** Chamado pela tela de tempos em tempos enquanto a foto é lida. */
+    public function verificarLeitura(): void
+    {
+        Gate::authorize('importar', TarifaRota::class);
+
+        if ($this->lendo === null) {
+            return;
+        }
+
+        $resultado = Cache::pull(LerFotoDeTarifas::chaveDoResultado($this->lendo));
+
+        if ($resultado === null) {
+            if (now()->timestamp - $this->lendoDesde < self::ESPERA_MAXIMA_EM_SEGUNDOS) {
+                return;
+            }
+
+            $resultado = ['observacoes' => [], 'erro' => 'A leitura demorou demais e foi interrompida. Tente de novo ou importe uma planilha.'];
+        }
+
+        if ($resultado['erro'] !== null) {
+            $this->descartarLeituraDaFoto();
+            $this->addError('foto', $resultado['erro']);
+
+            return;
+        }
+
+        $this->planilhaDaFoto = $this->lendo;
+        $this->observacoes = $resultado['observacoes'];
+        $this->reset('lendo', 'lendoDesde');
 
         $this->analisar();
     }
@@ -242,14 +292,15 @@ class Importar extends Component
         return $planilhas->ler(Storage::disk('local')->path($this->planilhaDaFoto), 'xlsx');
     }
 
+    /** Apaga a planilha lida e deixa de esperar uma leitura em andamento. */
     private function descartarLeituraDaFoto(): void
     {
-        if ($this->planilhaDaFoto !== null) {
-            Storage::disk('local')->delete($this->planilhaDaFoto);
+        foreach (array_filter([$this->planilhaDaFoto, $this->lendo]) as $planilha) {
+            Storage::disk('local')->delete($planilha);
+            Cache::forget(LerFotoDeTarifas::chaveDoResultado($planilha));
         }
 
-        $this->planilhaDaFoto = null;
-        $this->observacoes = [];
+        $this->reset('planilhaDaFoto', 'observacoes', 'lendo', 'lendoDesde');
     }
 
     /** Leituras abandonadas (página fechada sem confirmar) saem depois de um dia. */

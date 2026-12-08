@@ -13,6 +13,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -32,6 +33,9 @@ class ImportarTarifasPorFotoTest extends TestCase
 
         Storage::fake('local');
         config(['services.anthropic.key' => 'chave-de-teste']);
+
+        // A leitura roda depois da resposta; nos testes, na hora.
+        $this->withoutDefer();
     }
 
     private function simularApi(Response ...$respostas): void
@@ -75,7 +79,30 @@ class ImportarTarifasPorFotoTest extends TestCase
         return Livewire::actingAs($this->usuarioComPapel('admin'))->test(Importar::class)
             ->set('vigencia_inicio', '2026-12-01')
             ->set('foto', $foto ?? UploadedFile::fake()->image('tabela.png', 800, 600))
-            ->call('lerFoto');
+            ->call('lerFoto')
+            ->call('verificarLeitura');
+    }
+
+    public function test_a_tela_espera_a_leitura_e_desiste_se_ela_nao_terminar(): void
+    {
+        $this->simularApi($this->leitura([['A', 'B', '10,00']]));
+
+        $tela = Livewire::actingAs($this->usuarioComPapel('admin'))->test(Importar::class)
+            ->set('foto', UploadedFile::fake()->image('tabela.png', 800, 600))
+            ->call('lerFoto')
+            ->assertSee('Lendo a foto')
+            ->assertSet('analise', null);
+
+        Cache::flush(); // como se o resultado ainda não tivesse chegado
+
+        $tela->call('verificarLeitura')->assertHasNoErrors()->assertSee('Lendo a foto');
+
+        $this->travel(7)->minutes();
+
+        $tela->call('verificarLeitura')
+            ->assertHasErrors('foto')
+            ->assertSet('lendo', null)
+            ->assertSee('demorou demais');
     }
 
     public function test_le_a_foto_mostra_a_conferencia_e_so_grava_ao_confirmar(): void
@@ -117,6 +144,7 @@ class ImportarTarifasPorFotoTest extends TestCase
         $this->assertSame('claude-opus-5-5', $corpo['model']);
         $this->assertSame('default', $corpo['fallbacks']);
         $this->assertSame('json_schema', $corpo['output_config']['format']['type']);
+        $this->assertSame('low', $corpo['output_config']['effort']);
         $this->assertSame('image', $corpo['messages'][0]['content'][0]['type']);
         $this->assertSame('image/png', $corpo['messages'][0]['content'][0]['source']['media_type']);
         $this->assertStringContainsString('server-side-fallback-2026-07-01', $requisicao->getHeaderLine('anthropic-beta'));
