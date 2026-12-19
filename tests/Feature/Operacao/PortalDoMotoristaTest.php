@@ -288,7 +288,8 @@ class PortalDoMotoristaTest extends TestCase
         Livewire::actingAs($acesso)->test(Dashboard::class)
             ->assertSee('Olá')->assertSee('Stenyo')
             ->assertSee('Semana 47/2026')->assertSee('16/11/2026 a 22/11/2026')->assertDontSee('Ir para a semana atual')
-            ->assertSee('Comissão até agora')->assertSee('240,00')   // 6% de 4.000
+            ->assertSee('Faturamento')->assertSee('240,00')   // 6% de 4.000
+            ->assertDontSee('Frete das viagens')
             ->assertSee('Em andamento')
             ->assertSee('São Sabino/Apodi')->assertSee('Natal/RN')
             ->assertSee('2.040,00');
@@ -301,7 +302,7 @@ class PortalDoMotoristaTest extends TestCase
 
         Livewire::actingAs($acesso)->test(Dashboard::class)->set('semana', '2026-W40')
             ->assertSee('1.209,22')          // comissão (soma das três viagens)
-            ->assertSee('20.153,65')         // frete bruto das próprias viagens
+            ->assertSee('11.170,27')         // frete bruto de cada viagem
             ->assertSee('7.516,00')          // abastecido
             ->assertSee('1.683')             // km
             ->assertSee('2,49 km/l')         // média simples da semana
@@ -386,12 +387,12 @@ class PortalDoMotoristaTest extends TestCase
         $fechamento = app(FecharSemana::class)->handle($this->motorista, $semana, $this->admin);
 
         $tela = Livewire::actingAs($acesso)->test(Dashboard::class)->set('semana', '2026-W40');
-        $tela->assertSee('Comissão a receber')->assertSee('aguardando pagamento')->assertSee('1.209,22');
+        $tela->assertSee('Faturamento')->assertDontSee('Comissão a receber')->assertSee('aguardando pagamento')->assertSee('1.209,22');
 
         app(MarcarPago::class)->handle($fechamento, $this->admin, now()->subDay());
 
         Livewire::actingAs($acesso)->test(Dashboard::class)->set('semana', '2026-W40')
-            ->assertSee('Comissão recebida')->assertSee('Paga em 17/11/2026');
+            ->assertSee('Faturamento')->assertDontSee('Comissão recebida')->assertSee('Pago em 17/11/2026');
     }
 
     public function test_mostra_o_total_aguardando_pagamento_de_semanas_fechadas(): void
@@ -423,7 +424,7 @@ class PortalDoMotoristaTest extends TestCase
 
         $this->actingAs($acesso)->get(route('portal.dashboard'))->assertOk()
             ->assertSee('Sair')->assertSee(route('senha.trocar'), false)
-            ->assertDontSee('Faturamento', false);
+            ->assertDontSee('Líquido', false);
     }
 
     // ----- Menu lateral e filial -----

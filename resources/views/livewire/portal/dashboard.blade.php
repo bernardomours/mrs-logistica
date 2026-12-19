@@ -26,9 +26,9 @@
         {{-- ===== Semana ===== --}}
         @php
             $aReceber = match ($resumo->situacao) {
-                'pago' => ['rotulo' => 'Comissão recebida', 'texto' => 'Paga em '.$resumo->pagoEm?->format('d/m/Y')],
-                'fechado' => ['rotulo' => 'Comissão a receber', 'texto' => 'Semana fechada, aguardando pagamento'],
-                default => ['rotulo' => 'Comissão até agora', 'texto' => 'Semana em andamento (valor parcial)'],
+                'pago' => ['rotulo' => 'Faturamento', 'texto' => 'Pago em '.$resumo->pagoEm?->format('d/m/Y')],
+                'fechado' => ['rotulo' => 'Faturamento', 'texto' => 'Semana fechada, aguardando pagamento'],
+                default => ['rotulo' => 'Faturamento', 'texto' => 'Semana em andamento (valor parcial)'],
             };
             [$situacaoRotulo, $situacaoBadge] = $situacoes[$resumo->situacao];
         @endphp
@@ -50,26 +50,7 @@
             @endif
         </div>
 
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Frete das viagens</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">R$ {{ Numero::formatar($resumo->frete) }}</p>
-                <p class="text-xs text-gray-500">{{ $resumo->qtdViagens }} {{ $resumo->qtdViagens === 1 ? 'viagem concluída' : 'viagens concluídas' }}</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Abastecido</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">R$ {{ Numero::formatar($resumo->abastecimento) }}</p>
-                <p class="text-xs text-gray-500">{{ Numero::formatar($resumo->litros, 1) }} litros</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Km rodados</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">{{ Numero::formatar($resumo->km, 0) }} km</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Média da semana</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">{{ $resumo->mediaSimples !== null ? Numero::formatar($resumo->mediaSimples, 2).' km/l' : '—' }}</p>
-            </div>
-        </div>
+        @include('livewire.portal._consumo', ['dados' => $resumo, 'rotuloMedia' => 'Média da semana'])
 
         @include('livewire.portal._viagens', ['viagens' => $resumo->viagens, 'prefixo' => $resumo->semana->chave(), 'vazio' => 'Nenhuma viagem nesta semana.'])
     @else
@@ -88,26 +69,7 @@
             </dl>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Frete das viagens</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">R$ {{ Numero::formatar($mesResumo->frete) }}</p>
-                <p class="text-xs text-gray-500">{{ $mesResumo->qtdViagens }} {{ $mesResumo->qtdViagens === 1 ? 'viagem concluída' : 'viagens concluídas' }}</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Abastecido</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">R$ {{ Numero::formatar($mesResumo->abastecimento) }}</p>
-                <p class="text-xs text-gray-500">{{ Numero::formatar($mesResumo->litros, 1) }} litros</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Km rodados</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">{{ Numero::formatar($mesResumo->km, 0) }} km</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Média do mês</p>
-                <p class="mt-1 text-xl font-semibold text-tinta">{{ $mesResumo->mediaSimples !== null ? Numero::formatar($mesResumo->mediaSimples, 2).' km/l' : '—' }}</p>
-            </div>
-        </div>
+        @include('livewire.portal._consumo', ['dados' => $mesResumo, 'rotuloMedia' => 'Média do mês'])
 
         @if ($mesResumo->semanas !== [])
             <section class="rounded-2xl border border-borda bg-white shadow-cartao">
