@@ -70,7 +70,7 @@ class UsuariosTest extends TestCase
     private function dadosValidos(array $sobrescrever = []): array
     {
         return $sobrescrever + [
-            'name' => 'Ana Souza', 'email' => 'ana@exemplo.com', 'cpf' => '', 'papel' => 'operacional',
+            'name' => 'Ana Souza', 'email' => 'ana@exemplo.com', 'cpf' => '', 'papel' => 'filial',
             'filiais' => [(string) $this->filialA->id], 'filial_padrao_id' => (string) $this->filialA->id,
             'ativo' => true, 'senha' => 'Senha1234', 'deve_trocar_senha' => true,
         ];
@@ -88,7 +88,7 @@ class UsuariosTest extends TestCase
     public function test_lista_mostra_a_equipe_e_esconde_usuarios_de_motorista(): void
     {
         $admin = $this->usuarioComPapel('admin');
-        User::factory()->create(['name' => 'Beatriz Operadora'])->assignRole('operacional');
+        User::factory()->create(['name' => 'Beatriz Operadora'])->assignRole('filial');
         User::factory()->create(['name' => 'Carlos Motorista'])->assignRole('motorista');
 
         $this->actingAs($admin)->get(route('usuarios.index'))->assertOk()
@@ -115,7 +115,7 @@ class UsuariosTest extends TestCase
         $novo = User::where('email', 'ana@exemplo.com')->firstOrFail();
         $this->assertSame('Ana Souza', $novo->name);
         $this->assertSame('52998224725', $novo->cpf);
-        $this->assertTrue($novo->hasRole('operacional'));
+        $this->assertTrue($novo->hasRole('filial'));
         $this->assertSame([$this->filialA->id], $novo->filiais()->pluck('filiais.id')->all());
         $this->assertSame($this->filialA->id, $novo->filial_padrao_id);
         $this->assertTrue($novo->ativo);
@@ -145,15 +145,42 @@ class UsuariosTest extends TestCase
             ->call('salvar')->assertHasErrors(['form.cpf']);
     }
 
-    public function test_filial_padrao_precisa_estar_entre_as_filiais_do_usuario(): void
+    public function test_perfil_filial_exige_uma_filial(): void
     {
         $admin = $this->usuarioComPapel('admin');
 
         $componente = Livewire::actingAs($admin)->test(Create::class);
-        $this->preencher($componente, $this->dadosValidos(['filial_padrao_id' => (string) $this->filialB->id]))
-            ->call('salvar')->assertHasErrors(['form.filial_padrao_id']);
+        $this->preencher($componente, $this->dadosValidos(['filial_padrao_id' => '']))
+            ->call('salvar')->assertHasErrors(['form.filiais']);
 
         $this->assertDatabaseMissing('users', ['email' => 'ana@exemplo.com']);
+    }
+
+    public function test_perfis_antigos_nao_sao_atribuidos_pela_tela(): void
+    {
+        $admin = $this->usuarioComPapel('admin');
+
+        foreach (['gestor', 'operacional', 'filial_edicao'] as $papel) {
+            $componente = Livewire::actingAs($admin)->test(Create::class);
+            $this->preencher($componente, $this->dadosValidos(['papel' => $papel]))
+                ->call('salvar')->assertHasErrors(['form.papel']);
+        }
+
+        $this->assertDatabaseMissing('users', ['email' => 'ana@exemplo.com']);
+    }
+
+    public function test_admin_cria_administrador_sem_vinculo_de_filial(): void
+    {
+        $admin = $this->usuarioComPapel('admin');
+
+        $componente = Livewire::actingAs($admin)->test(Create::class);
+        $this->preencher($componente, $this->dadosValidos(['papel' => 'admin']))
+            ->call('salvar')->assertHasNoErrors();
+
+        $novo = User::where('email', 'ana@exemplo.com')->firstOrFail();
+        $this->assertTrue($novo->hasRole('admin'));
+        $this->assertSame(0, $novo->filiais()->count());
+        $this->assertNull($novo->filial_padrao_id);
     }
 
     public function test_papel_de_motorista_nao_pode_ser_atribuido_pela_tela(): void
@@ -185,15 +212,15 @@ class UsuariosTest extends TestCase
         $gerente = $this->gerente([$this->filialA]);
 
         $componente = Livewire::actingAs($gerente)->test(Create::class);
-        $this->preencher($componente, $this->dadosValidos(['papel' => 'consulta', 'filiais' => [(string) $this->filialB->id], 'filial_padrao_id' => '']))
+        $this->preencher($componente, $this->dadosValidos(['filial_padrao_id' => (string) $this->filialB->id]))
             ->call('salvar')->assertHasErrors(['form.filiais']);
     }
 
     public function test_gerente_so_enxerga_e_edita_usuarios_das_suas_filiais(): void
     {
         $gerente = $this->gerente([$this->filialA]);
-        $daA = $this->usuarioComPapel('consulta', [$this->filialA], ['name' => 'Usuario da A']);
-        $daB = $this->usuarioComPapel('consulta', [$this->filialB], ['name' => 'Usuario da B']);
+        $daA = $this->usuarioComPapel('filial', [$this->filialA], ['name' => 'Usuario da A']);
+        $daB = $this->usuarioComPapel('filial', [$this->filialB], ['name' => 'Usuario da B']);
         $admin = $this->usuarioComPapel('admin', [], ['name' => 'Chefe Admin']);
 
         $this->actingAs($gerente)->get(route('usuarios.index'))->assertOk()
@@ -211,18 +238,19 @@ class UsuariosTest extends TestCase
 
         $componente = Livewire::actingAs($admin)->test(Edit::class, ['usuario' => $alvo])
             ->assertSet('form.papel', 'consulta');
-        $this->preencher($componente, ['papel' => 'operacional', 'filiais' => [(string) $this->filialA->id, (string) $this->filialB->id], 'name' => 'Ana Maria'])
+        $this->preencher($componente, ['papel' => 'filial', 'filial_padrao_id' => (string) $this->filialB->id, 'name' => 'Ana Maria'])
             ->call('salvar')->assertHasNoErrors()->assertRedirect(route('usuarios.index'));
 
         $alvo->refresh();
         $this->assertSame('Ana Maria', $alvo->name);
-        $this->assertSame(['operacional'], $alvo->getRoleNames()->all());
-        $this->assertEqualsCanonicalizing([$this->filialA->id, $this->filialB->id], $alvo->filiais()->pluck('filiais.id')->all());
+        $this->assertSame(['filial'], $alvo->getRoleNames()->all());
+        $this->assertSame([$this->filialB->id], $alvo->filiais()->pluck('filiais.id')->all());
+        $this->assertSame($this->filialB->id, $alvo->filial_padrao_id);
         $this->assertTrue(Hash::check('Original123', $alvo->password), 'senha em branco mantém a atual');
 
         $registro = Activity::where('description', 'Usuário atualizado')->firstOrFail();
         $this->assertSame('consulta', $registro->properties['alteracoes']['papel']['de']);
-        $this->assertSame('operacional', $registro->properties['alteracoes']['papel']['para']);
+        $this->assertSame('filial', $registro->properties['alteracoes']['papel']['para']);
     }
 
     public function test_redefinir_a_senha_pelo_formulario(): void
@@ -247,11 +275,15 @@ class UsuariosTest extends TestCase
         $gerente = $this->gerente([$this->filialA]);
         $papelAntes = $gerente->getRoleNames()->first();
 
-        $componente = Livewire::actingAs($gerente)->test(Edit::class, ['usuario' => $gerente]);
-        $this->preencher($componente, ['papel' => 'consulta'])->call('salvar')->assertHasErrors(['form.papel']);
+        $this->actingAs($gerente)->get(route('usuarios.edit', $gerente))->assertForbidden();
 
-        $componente = Livewire::actingAs($gerente)->test(Edit::class, ['usuario' => $gerente]);
-        $this->preencher($componente, ['ativo' => false])->call('salvar')->assertHasErrors(['form.ativo']);
+        try {
+            app(AtualizarUsuario::class)->handle($gerente, $gerente, ['name' => $gerente->name, 'email' => $gerente->email, 'cpf' => null, 'papel' => 'filial',
+                'filiais' => [$this->filialA->id], 'filial_padrao_id' => $this->filialA->id, 'ativo' => false, 'senha' => null, 'deve_trocar_senha' => false]);
+            $this->fail('deveria recusar');
+        } catch (ValidationException|AuthorizationException) {
+            $this->addToAssertionCount(1);
+        }
 
         $this->assertSame($papelAntes, $gerente->fresh()->getRoleNames()->first());
         $this->assertTrue($gerente->fresh()->ativo);
@@ -264,10 +296,10 @@ class UsuariosTest extends TestCase
 
         $componente = Livewire::actingAs($admin)->test(Edit::class, ['usuario' => $admin])
             ->assertSee('Administrador');
-        $this->preencher($componente, ['papel' => 'consulta'])
+        $this->preencher($componente, ['papel' => 'filial', 'filial_padrao_id' => (string) $this->filialA->id])
             ->call('salvar')->assertHasNoErrors()->assertRedirect(route('dashboard'));
 
-        $this->assertTrue($admin->fresh()->hasRole('consulta'));
+        $this->assertTrue($admin->fresh()->hasRole('filial'));
         $this->assertFalse($admin->fresh()->hasRole('admin'));
     }
 
@@ -276,7 +308,7 @@ class UsuariosTest extends TestCase
         $admin = $this->usuarioComPapel('admin');
 
         $componente = Livewire::actingAs($admin)->test(Edit::class, ['usuario' => $admin]);
-        $this->preencher($componente, ['papel' => 'consulta'])->call('salvar')->assertHasErrors(['form.papel']);
+        $this->preencher($componente, ['papel' => 'filial', 'filial_padrao_id' => (string) $this->filialA->id])->call('salvar')->assertHasErrors(['form.papel']);
 
         $componente = Livewire::actingAs($admin)->test(Edit::class, ['usuario' => $admin]);
         $this->preencher($componente, ['ativo' => false])->call('salvar')->assertHasErrors(['form.papel']);
@@ -347,7 +379,7 @@ class UsuariosTest extends TestCase
     public function test_desativar_exige_a_permissao_propria(): void
     {
         $editor = $this->usuarioComTudoMenos(['usuarios.desativar', 'usuarios.excluir'], [$this->filialA]);
-        $alvo = $this->usuarioComPapel('consulta', [$this->filialA]);
+        $alvo = $this->usuarioComPapel('filial', [$this->filialA]);
 
         Livewire::actingAs($editor)->test(Index::class)->call('alternarAtivo', $alvo->id)->assertForbidden();
 
@@ -491,15 +523,15 @@ class UsuariosTest extends TestCase
             ->assertDontSee(route('usuarios.index'), false)->assertDontSee(route('papeis.index'), false);
     }
 
-    public function test_banco_de_dados_nao_perde_a_filial_ao_trocar_papel_para_quem_ve_todas(): void
+    public function test_troca_de_filial_para_administrador_remove_o_vinculo_de_filial(): void
     {
         $admin = $this->usuarioComPapel('admin');
-        $alvo = $this->usuarioComPapel('consulta', [$this->filialA]);
+        $alvo = $this->usuarioComPapel('filial', [$this->filialA]);
 
         $componente = Livewire::actingAs($admin)->test(Edit::class, ['usuario' => $alvo]);
-        $this->preencher($componente, ['papel' => 'gestor'])->call('salvar')->assertHasNoErrors();
+        $this->preencher($componente, ['papel' => 'admin'])->call('salvar')->assertHasNoErrors();
 
-        $this->assertTrue($alvo->fresh()->hasRole('gestor'));
-        $this->assertSame(1, DB::table('filial_user')->where('user_id', $alvo->id)->count());
+        $this->assertTrue($alvo->fresh()->hasRole('admin'));
+        $this->assertSame(0, DB::table('filial_user')->where('user_id', $alvo->id)->count());
     }
 }

@@ -27,7 +27,7 @@ class Create extends Component
         $filiais = app(GestaoDeUsuarios::class)->filiaisAtribuiveis(auth()->user());
 
         if ($filiais->count() === 1) {
-            $this->form->filiais = [(string) $filiais->first()->id];
+            $this->form->filial_padrao_id = (string) $filiais->first()->id;
         }
     }
 
@@ -51,8 +51,7 @@ class Create extends Component
         return view($this->nomeDaView(), [
             'papeis' => $papeis,
             'filiais' => $filiais,
-            'filiaisEscolhidas' => $filiais->whereIn('id', array_map('intval', $this->form->filiais)),
-            'papelVeTodas' => (bool) $papeis->firstWhere('name', $this->form->papel)?->hasPermissionTo('filiais.ver_todas'),
+            'filialDoUsuario' => $this->form->filial_padrao_id !== '' ? $filiais->firstWhere('id', (int) $this->form->filial_padrao_id) : null,
             'editando' => $this->form->usuario !== null,
         ]);
     }

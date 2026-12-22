@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AcessoDaFilial;
 use App\Services\FilialAtual;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,17 +14,21 @@ use Illuminate\Support\Facades\Schema;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
-#[Fillable(['nome', 'codigo', 'cnpj', 'cidade', 'uf', 'telefone', 'ativo'])]
+#[Fillable(['nome', 'codigo', 'cnpj', 'cidade', 'uf', 'telefone', 'acesso_responsavel', 'ativo'])]
 class Filial extends Model
 {
     use HasFactory, LogsActivity;
 
     protected $table = 'filiais';
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['acesso_responsavel' => 'visualizar'];
+
     protected function casts(): array
     {
         return [
             'ativo' => 'boolean',
+            'acesso_responsavel' => AcessoDaFilial::class,
         ];
     }
 

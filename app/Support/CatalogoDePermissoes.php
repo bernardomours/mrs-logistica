@@ -89,13 +89,13 @@ final class CatalogoDePermissoes
             'portal' => ['titulo' => 'Portal do motorista', 'permissoes' => [
                 'portal.acessar' => 'Acessar o portal do motorista',
             ]],
-            'usuarios' => ['titulo' => 'Usuários e papéis', 'permissoes' => [
+            'usuarios' => ['titulo' => 'Usuários e perfis', 'permissoes' => [
                 'usuarios.ver' => 'Ver usuários',
                 'usuarios.criar' => 'Cadastrar usuários e criar acesso de motoristas',
                 'usuarios.editar' => 'Editar usuários e redefinir senhas',
                 'usuarios.desativar' => 'Ativar e desativar usuários',
                 'usuarios.excluir' => 'Excluir usuários sem histórico',
-                'papeis.gerenciar' => 'Gerenciar papéis e permissões',
+                'papeis.gerenciar' => 'Ver os perfis de acesso',
             ]],
             'sistema' => ['titulo' => 'Sistema', 'permissoes' => [
                 'auditoria.ver' => 'Ver a auditoria',

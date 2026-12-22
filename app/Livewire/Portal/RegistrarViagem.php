@@ -2,17 +2,20 @@
 
 namespace App\Livewire\Portal;
 
+use App\Actions\Viagens\RegistrarViagemDoMotorista;
 use App\Livewire\Concerns\ComoPortalDoMotorista;
 use App\Livewire\Concerns\EmiteToast;
 use App\Livewire\Forms\ViagemDoMotoristaForm;
 use App\Models\Local;
+use App\Models\Scopes\FilialScope;
+use App\Models\Viagem;
 use App\Services\PerfilDoMotorista;
 use App\Services\SugestorDeFrete;
 use App\Services\TravaDeSemana;
 use App\Support\Dinheiro;
-use App\Support\SemanaIso;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -28,20 +31,35 @@ class RegistrarViagem extends Component
 
     public ViagemDoMotoristaForm $form;
 
-    public function mount(): void
+    /** Viagem em edição (nula ao registrar uma nova). */
+    #[Locked]
+    public ?int $viagemId = null;
+
+    public function mount(?int $viagem = null): void
     {
         $this->autorizarPortal();
 
-        $this->form->data_viagem = now()->toDateString();
+        if ($viagem === null) {
+            $this->form->data_viagem = now()->toDateString();
+
+            return;
+        }
+
+        $this->viagemId = $viagem;
+        $this->form->preencher($this->viagemEditavel());
     }
 
     public function registrar(): void
     {
         $this->autorizarPortal();
 
-        $this->form->registrar();
-
-        $this->toastNaProximaPagina('Viagem registrada. Ela aguarda a conferência do escritório.');
+        if ($this->viagemId !== null) {
+            $this->form->editar($this->viagemEditavel());
+            $this->toastNaProximaPagina('Viagem alterada. Aguardando conferência.');
+        } else {
+            $this->form->registrar();
+            $this->toastNaProximaPagina('Viagem registrada. Aguardando conferência.');
+        }
 
         $this->redirectRoute('portal.viagens', navigate: true);
     }
@@ -53,22 +71,27 @@ class RegistrarViagem extends Component
 
         return view('livewire.portal.registrar-viagem', [
             'veiculo' => $veiculo,
+            'editando' => $this->viagemId !== null,
             'dataMinima' => $this->dataMinima(),
             'locais' => Local::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'previa' => $this->previa((string) $motorista->comissao_percentual),
         ]);
     }
 
-    /** Primeiro dia ainda aceito: semanas que já terminaram estão travadas (RN-24). */
+    /** O motorista lança viagens da semana anterior e da atual. */
     private function dataMinima(): string
     {
-        $semana = SemanaIso::atual();
+        return app(TravaDeSemana::class)->inicioDaJanelaDoMotorista()->toDateString();
+    }
 
-        if (! app(TravaDeSemana::class)->semanaEncerrada($semana->anterior()->inicio)) {
-            $semana = $semana->anterior();
-        }
+    /** A viagem em edição, se ainda for do motorista e editável; senão 404. */
+    private function viagemEditavel(): Viagem
+    {
+        $viagem = Viagem::withoutGlobalScope(FilialScope::class)->find($this->viagemId);
 
-        return $semana->inicio->toDateString();
+        abort_if($viagem === null || ! app(RegistrarViagemDoMotorista::class)->podeEditar($this->motorista(), $viagem), 404);
+
+        return $viagem;
     }
 
     /**

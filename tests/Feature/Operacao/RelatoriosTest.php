@@ -8,6 +8,7 @@ use App\Actions\Fechamentos\MarcarPago;
 use App\Actions\Manutencoes\RegistrarManutencao;
 use App\Actions\Viagens\CancelarViagem;
 use App\Actions\Viagens\CriarViagem;
+use App\Livewire\Dashboard\Filial as DashboardFilial;
 use App\Livewire\Dashboard\Index as Dashboard;
 use App\Livewire\Relatorios\Index as RelatoriosIndex;
 use App\Livewire\Relatorios\Show;
@@ -19,7 +20,6 @@ use App\Models\TarifaRota;
 use App\Models\User;
 use App\Models\Veiculo;
 use App\Models\Viagem;
-use App\Services\FilialAtual;
 use App\Services\Indicadores;
 use App\Services\Relatorios\Catalogo;
 use App\Services\Relatorios\ComissoesPorMotorista;
@@ -587,19 +587,18 @@ class RelatoriosTest extends TestCase
 
     // ----- Dashboard -----
 
-    public function test_dashboard_mostra_os_indicadores_do_mes_escolhido(): void
+    public function test_visao_geral_mostra_um_cartao_por_filial_com_o_faturamento(): void
     {
         $this->semearPlanilha();
+        $filialB = $this->filialComUmaViagem();
 
         Livewire::actingAs($this->admin)->test(Dashboard::class)
             ->set('periodo', 'mes_10')
-            ->assertSee('42.608,84')                // faturamento de outubro
-            ->assertSee('2.556,53')                 // comissões de outubro
-            ->assertSee('18.261,71')                // combustível
-            ->assertSee('21.790,60')                // líquido
-            ->assertSee('2,43')                     // média ponderada
-            ->assertSee('Principais rotas')->assertSee('São Sabino/Apodi → Crossdocking/Fortaleza')
-            ->assertSee('Consumo por veículo')->assertSee('ABC-1D23');
+            ->assertSee('Filial Mossoró')->assertSee('Filial Fortaleza')
+            ->assertSee('2.556,53')                 // comissões de outubro da filial A
+            ->assertSee('60,00')                    // filial B
+            ->assertSee('2.616,53')                 // total das filiais
+            ->assertSee(route('dashboard.filial', $filialB), false);
     }
 
     public function test_dashboard_avisa_de_semanas_sem_fechamento_e_some_depois_de_fechar(): void
@@ -615,39 +614,28 @@ class RelatoriosTest extends TestCase
         }
         $this->assertCount(0, $indicadores->semanasSemFechamento());
 
-        Livewire::test(Dashboard::class)->assertDontSee('ainda sem fechamento');
+        Livewire::test(Dashboard::class)->assertDontSee('sem fechamento');
     }
 
     public function test_dashboard_mostra_alerta_de_semana_pendente_e_de_preventiva(): void
     {
         $this->semearPlanilha();
+        $this->filialComUmaViagem();
         app(RegistrarManutencao::class)->handle([
             'veiculo_id' => $this->veiculo->id, 'data_manutencao' => '2026-09-01', 'tipo' => 'preventiva', 'descricao' => 'Óleo',
             'valor_pecas' => '100', 'valor_mao_obra' => '0', 'proxima_data' => '2026-11-01',
         ], $this->admin);
 
         Livewire::actingAs($this->admin)->test(Dashboard::class)
-            ->assertSee('3')->assertSee('semana(s) de motorista com movimento ainda sem fechamento')
+            ->assertSee('semanas sem fechamento')
             ->assertSee('preventiva vencida');
-    }
-
-    public function test_dashboard_esconde_valores_de_quem_nao_pode_ve_los(): void
-    {
-        $this->semearPlanilha();
-        $consulta = $this->usuarioComPapel('consulta', [$this->filial]);
-
-        Livewire::actingAs($consulta)->test(Dashboard::class)
-            ->set('periodo', 'mes_10')
-            ->assertSee('18.261,71')                        // combustível é visível
-            ->assertDontSee('42.608,84')->assertDontSee('2.556,53')->assertDontSee('21.790,60')
-            ->assertDontSee('Principais rotas');
     }
 
     /** Filial B com uma única viagem concluída de R$ 1.000,00 na semana 41 (separada da planilha da filial A). */
     private function filialComUmaViagem(): Filial
     {
         $filialB = Filial::factory()->create(['nome' => 'Filial Fortaleza']);
-        $motorista = Motorista::factory()->for($filialB)->create();
+        $motorista = Motorista::factory()->for($filialB)->create(['nome' => 'Rui Fortaleza']);
         $veiculo = Veiculo::factory()->for($filialB)->create();
 
         Viagem::factory()->create([
@@ -658,52 +646,36 @@ class RelatoriosTest extends TestCase
         return $filialB;
     }
 
-    public function test_dashboard_filtra_por_filial_e_acompanha_a_filial_ativa(): void
+    public function test_responsavel_de_uma_filial_vai_direto_para_a_visao_da_filial(): void
     {
         $this->semearPlanilha();
-        $filialB = $this->filialComUmaViagem();
+        $dono = $this->usuarioComPapel('filial', [$this->filial]);
 
-        $componente = Livewire::actingAs($this->admin)->test(Dashboard::class)
-            ->set('periodo', 'mes_10')
-            ->assertSet('filial', 'todas')
-            ->assertSee('Todas as filiais')->assertSee('Filial Mossoró')->assertSee('Filial Fortaleza')
-            ->assertSee('43.608,84');                       // outubro da A + R$ 1.000,00 da B
-
-        $componente->set('filial', (string) $filialB->id)
-            ->assertSee('1.000,00')->assertDontSee('43.608,84')->assertDontSee('42.608,84');
-        $this->assertSame($filialB->id, app(FilialAtual::class)->selecionada());
-
-        $componente->set('filial', (string) $this->filial->id)
-            ->assertSee('42.608,84')->assertDontSee('43.608,84');
-
-        $componente->set('filial', 'todas')->assertSee('43.608,84');
-        $this->assertNull(app(FilialAtual::class)->selecionada());
+        Livewire::actingAs($dono)->test(Dashboard::class)
+            ->assertRedirect(route('dashboard.filial', $this->filial));
     }
 
-    public function test_dashboard_abre_na_filial_ativa_do_menu(): void
+    public function test_visao_da_filial_mostra_os_motoristas_e_filtra_por_semana_e_motorista(): void
     {
         $this->semearPlanilha();
-        $filialB = $this->filialComUmaViagem();
-        $this->actingAs($this->admin);
-        app(FilialAtual::class)->selecionar($filialB->id);
+        $dono = $this->usuarioComPapel('filial', [$this->filial]);
 
-        Livewire::test(Dashboard::class)
-            ->assertSet('filial', (string) $filialB->id)
-            ->set('periodo', 'mes_10')
-            ->assertSee('1.000,00')->assertDontSee('42.608,84');
+        Livewire::actingAs($dono)->test(DashboardFilial::class, ['filial' => $this->filial->id])
+            ->set('semana', '2026-W42')
+            ->assertSee($this->motorista->nome)
+            ->assertSee('1.336,95')                 // faturamento (comissão) da semana 42
+            ->set('motorista', (string) $this->motorista->id)
+            ->assertSee('Crossdocking/Fortaleza')->assertSee('256,57');
     }
 
-    public function test_filtro_de_filial_nunca_amplia_o_acesso(): void
+    public function test_visao_da_filial_nao_abre_filial_de_outro_responsavel(): void
     {
         $this->semearPlanilha();
         $filialB = $this->filialComUmaViagem();
-        $gestorDaA = $this->usuarioComPapel('gerente_filial', [$this->filial]);
+        $dono = $this->usuarioComPapel('filial', [$this->filial]);
 
-        Livewire::actingAs($gestorDaA)->test(Dashboard::class)
-            ->set('periodo', 'mes_10')
-            ->assertDontSee('Filial Fortaleza')
-            ->set('filial', (string) $filialB->id)
-            ->assertSee('42.608,84')->assertDontSee('43.608,84');
+        $this->actingAs($dono)->get(route('dashboard.filial', $filialB))->assertNotFound();
+        $this->actingAs($this->admin)->get(route('dashboard.filial', $filialB))->assertOk()->assertSee('Rui Fortaleza');
     }
 
     public function test_usuario_sem_dashboard_ver_ve_so_a_boas_vindas(): void
@@ -712,6 +684,6 @@ class RelatoriosTest extends TestCase
         $semPapel = User::factory()->create(['ativo' => true, 'deve_trocar_senha' => false]);
 
         Livewire::actingAs($semPapel)->test(Dashboard::class)
-            ->assertSee('Bem-vindo')->assertDontSee('Faturamento')->assertDontSee('42.608,84');
+            ->assertSee('Visão geral')->assertDontSee('Faturamento total')->assertDontSee('2.556,53');
     }
 }

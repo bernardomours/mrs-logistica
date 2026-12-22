@@ -6,6 +6,7 @@ use App\Actions\Usuarios\AtualizarUsuario;
 use App\Actions\Usuarios\CriarUsuario;
 use App\Models\User;
 use App\Rules\Cpf;
+use App\Support\PapeisDoSistema;
 use App\Support\Texto;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -60,7 +61,7 @@ class UsuarioForm extends FormularioBase
     protected function validationAttributes(): array
     {
         return [
-            'name' => 'nome', 'email' => 'e-mail', 'cpf' => 'CPF', 'papel' => 'papel',
+            'name' => 'nome', 'email' => 'e-mail', 'cpf' => 'CPF', 'papel' => 'perfil de acesso',
             'filial_padrao_id' => 'filial padrão', 'senha' => 'senha', 'filiais' => 'filiais',
         ];
     }
@@ -71,7 +72,7 @@ class UsuarioForm extends FormularioBase
         $this->name = $usuario->name;
         $this->email = $usuario->email;
         $this->cpf = (string) $usuario->cpf;
-        $this->papel = (string) $usuario->getRoleNames()->first();
+        $this->papel = (string) $usuario->perfil();
         $this->filiais = $usuario->filiais()->pluck('filiais.id')->map(fn ($id) => (string) $id)->all();
         $this->filial_padrao_id = (string) $usuario->filial_padrao_id;
         $this->ativo = $usuario->ativo;
@@ -92,6 +93,30 @@ class UsuarioForm extends FormularioBase
         return $this->executar(fn () => app(AtualizarUsuario::class)->handle($ator, $this->usuario, $this->dados()));
     }
 
+    /**
+     * Perfil Filial: uma única filial, que também é a padrão. Administrador acessa todas (sem vínculo).
+     * Outros papéis (legados) mantêm as filiais marcadas.
+     *
+     * @return list<int>
+     */
+    private function filiaisDoPerfil(): array
+    {
+        return match ($this->papel) {
+            PapeisDoSistema::FILIAL => $this->filial_padrao_id !== '' ? [(int) $this->filial_padrao_id] : [],
+            PapeisDoSistema::ADMIN => [],
+            default => array_values(array_unique(array_map('intval', $this->filiais))),
+        };
+    }
+
+    private function filialPadrao(): ?int
+    {
+        if ($this->papel === PapeisDoSistema::ADMIN || $this->filial_padrao_id === '') {
+            return null;
+        }
+
+        return (int) $this->filial_padrao_id;
+    }
+
     /** @return array<string, mixed> */
     private function dados(): array
     {
@@ -100,8 +125,8 @@ class UsuarioForm extends FormularioBase
             'email' => trim($this->email),
             'cpf' => $this->cpf !== '' ? Texto::digitos($this->cpf) : null,
             'papel' => $this->papel,
-            'filiais' => array_values(array_unique(array_map('intval', $this->filiais))),
-            'filial_padrao_id' => $this->filial_padrao_id !== '' ? (int) $this->filial_padrao_id : null,
+            'filiais' => $this->filiaisDoPerfil(),
+            'filial_padrao_id' => $this->filialPadrao(),
             'ativo' => $this->ativo,
             'senha' => $this->senha !== '' ? $this->senha : null,
             'deve_trocar_senha' => $this->deve_trocar_senha,

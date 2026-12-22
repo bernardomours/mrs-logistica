@@ -3,6 +3,7 @@
 namespace App\Actions\Usuarios;
 
 use App\Models\User;
+use App\Services\AcessoDoResponsavel;
 use App\Services\FilialAtual;
 use App\Services\GestaoDeUsuarios;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -41,6 +42,7 @@ class CriarUsuario
             $usuario->syncRoles([$dados['papel']]);
             $usuario->filiais()->sync($dados['filiais']);
             $this->filiais->esquecer();
+            app(AcessoDoResponsavel::class)->sincronizar($usuario);
 
             activity('usuarios')->performedOn($usuario)->causedBy($ator)
                 ->withProperties(['papel' => $dados['papel'], 'filiais' => $dados['filiais'], 'ativo' => $dados['ativo']])

@@ -16,12 +16,12 @@
             <p class="mt-1 text-xl font-semibold text-tinta">{{ $resumo->qtdViagens }}</p>
         </div>
         <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Comissão da semana</p>
+            <p class="text-xs font-medium text-gray-500">Faturamento da semana</p>
             <p class="mt-1 text-xl font-semibold text-roxo-700">R$ {{ Numero::formatar($resumo->comissao) }}</p>
         </div>
     </div>
 
-    <p class="text-xs text-gray-500">Viagens que você registra ficam <strong>aguardando conferência</strong> e só entram na comissão depois que o escritório confirmar.</p>
+    <p class="text-xs text-gray-500">Viagens registradas ou alteradas ficam <strong>aguardando conferência</strong> e só entram no faturamento após confirmação.</p>
 
     @include('livewire.portal._viagens', ['viagens' => $resumo->viagens, 'prefixo' => $resumo->semana->chave(), 'vazio' => 'Nenhuma viagem nesta semana.'])
 </div>

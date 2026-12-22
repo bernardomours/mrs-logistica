@@ -1,151 +1,71 @@
 @php use App\Support\Numero; @endphp
 
 <div>
-    <x-ui.page-header
-        eyebrow="MRS / Gestão de frota"
-        title="Dashboard"
-        subtitle="Acompanhe viagens, abastecimentos e fechamentos semanais por filial."
-    />
-
     @unless ($completo)
-        <x-ui.alert>Bem-vindo ao sistema. Use o menu ao lado para acessar as telas liberadas para o seu perfil.</x-ui.alert>
+        <x-ui.page-header title="Visão geral" />
+        <x-ui.alert>Use o menu para acessar as telas liberadas para o seu perfil.</x-ui.alert>
     @else
-        {{-- Contexto: filial e período --}}
-        <div class="mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-2 lg:grid-cols-4">
-            @if ($filiaisDisponiveis->isNotEmpty())
-                <x-ui.field label="Filial" name="filial">
-                    <select wire:model.live="filial" class="campo">
-                        @if ($podeVerTodas)<option value="todas">Todas as filiais</option>@endif
-                        @foreach ($filiaisDisponiveis as $opcao)<option value="{{ $opcao->id }}">{{ $opcao->nome }}</option>@endforeach
+        {{-- Faixa de abertura: total das filiais no período --}}
+        <section class="mb-6 rounded-sm bg-marinho-900 px-4 pt-6 pb-7 text-white sm:px-6 lg:px-8 lg:pt-8">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0">
+                    <h1 class="text-xl font-semibold sm:text-2xl">{{ $saudacao }}, {{ $primeiroNome }}</h1>
+                    <p class="mt-1 text-sm text-marinho-200">Faturamento das filiais em {{ $periodoEscolhido->rotulo() }}@if ($parcial) (parcial)@endif</p>
+                </div>
+                <label class="block w-full sm:w-56">
+                    <span class="mb-1.5 block text-xs font-semibold tracking-wide text-marinho-200">Período</span>
+                    <select wire:model.live="periodo" class="campo border-marinho-700 bg-marinho-800 text-white focus:border-roxo-400 focus:ring-roxo-500/40">
+                        @foreach ($atalhos as $chave => $rotulo)<option value="{{ $chave }}">{{ $rotulo }}</option>@endforeach
                     </select>
-                </x-ui.field>
-            @endif
-            <x-ui.field label="Período" name="periodo">
-                <select wire:model.live="periodo" class="campo">
-                    @foreach ($atalhos as $chave => $rotulo)<option value="{{ $chave }}">{{ $rotulo }}</option>@endforeach
-                </select>
-            </x-ui.field>
-            <div class="flex items-end text-sm text-gray-500 sm:col-span-2 lg:col-span-1">
-                <p>{{ $filialAtual?->nome ?? ($podeVerTodas ? 'Todas as filiais' : $filiaisDisponiveis->first()?->nome) }} · {{ $periodoEscolhido->rotulo() }}@if ($parcial) · <span class="text-amber-700">período em andamento</span>@endif</p>
+                </label>
             </div>
-        </div>
 
-        {{-- Alertas --}}
-        @php
-            $temAlerta = $aguardandoConferencia > 0 || $preventivas->isNotEmpty() || ($semanasPendentes?->isNotEmpty() ?? false) || ($inconsistencias ?? 0) > 0;
-        @endphp
-        @if ($temAlerta)
-            <div class="mb-6 space-y-2">
-                @if ($aguardandoConferencia > 0)
-                    <x-ui.alert tipo="aviso">
-                        <strong>{{ $aguardandoConferencia }}</strong> {{ $aguardandoConferencia === 1 ? 'viagem registrada pelo motorista aguarda' : 'viagens registradas por motoristas aguardam' }} conferência.
-                        <a href="{{ route('viagens.index', ['status' => 'pendente']) }}" wire:navigate class="font-medium underline">Conferir viagens</a>
-                    </x-ui.alert>
-                @endif
-                @if ($semanasPendentes?->isNotEmpty())
-                    <x-ui.alert tipo="aviso">
-                        <strong>{{ $semanasPendentes->count() }}</strong> semana(s) de motorista com movimento ainda sem fechamento (últimas 8 semanas).
-                        <a href="{{ route('fechamentos.index') }}" wire:navigate class="font-medium underline">Abrir fechamento semanal</a>
-                    </x-ui.alert>
-                @endif
-                @foreach ($preventivas as $alerta)
-                    <x-ui.alert :tipo="$alerta['situacao'] === 'vencida' ? 'erro' : 'aviso'" wire:key="prev-{{ $alerta['veiculo']->id }}">
-                        <a href="{{ route('veiculos.show', $alerta['veiculo']) }}" wire:navigate class="font-semibold underline">{{ $alerta['veiculo']->placa_formatada }}</a>
-                        — preventiva {{ $alerta['situacao'] === 'vencida' ? 'vencida' : 'se aproximando' }}: {{ implode(' ', $alerta['motivos']) }}
-                    </x-ui.alert>
+            <div class="mt-6 flex flex-wrap items-end gap-x-10 gap-y-3 border-t border-marinho-700 pt-5">
+                <div>
+                    <p class="text-xs font-semibold tracking-wide text-marinho-300">Faturamento total</p>
+                    <p class="numero mt-1 text-4xl leading-none font-semibold sm:text-5xl">R$ {{ Numero::formatar($total) }}</p>
+                </div>
+                <dl class="flex gap-8 pb-1 text-sm">
+                    <div><dt class="text-xs text-marinho-300">Filiais</dt><dd class="numero text-2xl font-semibold">{{ $filiais->count() }}</dd></div>
+                    <div><dt class="text-xs text-marinho-300">Viagens concluídas</dt><dd class="numero text-2xl font-semibold">{{ $totalViagens }}</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        @include('livewire.dashboard._alertas')
+
+        @if ($filiais->isEmpty())
+            <div class="painel px-6 py-12 text-center">
+                <p class="font-semibold text-tinta">Nenhuma filial ativa.</p>
+                @can('filiais.criar')
+                    <a href="{{ route('filiais.create') }}" wire:navigate class="btn btn-primario mt-4">Cadastrar filial</a>
+                @endcan
+            </div>
+        @else
+            <h2 class="mb-3 text-sm font-semibold tracking-wide text-gray-500">Filiais</h2>
+            <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($filiais as $item)
+                    <li wire:key="filial-{{ $item['filial']->id }}" class="overflow-hidden rounded-sm border border-borda bg-white transition-colors hover:border-roxo-300">
+                        <a href="{{ route('dashboard.filial', ['filial' => $item['filial'], 'semana' => \App\Support\SemanaIso::deData($periodoEscolhido->fim->min(now()))->chave()]) }}" wire:navigate
+                           class="group flex h-full flex-col p-5 transition-colors hover:bg-roxo-50/50 focus-visible:bg-roxo-50/50">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="min-w-0 truncate text-base font-semibold text-tinta">{{ $item['filial']->nome }}</p>
+                                <span class="shrink-0 border border-borda px-1.5 py-0.5 text-[11px] font-semibold text-gray-500">{{ $item['filial']->codigo }}</span>
+                            </div>
+                            <p class="numero mt-4 text-[34px] leading-none font-semibold text-tinta">R$ {{ Numero::formatar($item['faturamento']) }}</p>
+                            <div class="mt-4 h-1.5 bg-fundo" role="img" aria-label="{{ Numero::formatar($item['participacao'], 1) }}% do faturamento total">
+                                <div class="h-full bg-roxo-600" style="width: {{ max(0, min(100, $item['participacao'])) }}%"></div>
+                            </div>
+                            <p class="mt-1.5 text-xs text-gray-500">{{ Numero::formatar($item['participacao'], 1) }}% do total</p>
+                            <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-borda pt-3 text-sm">
+                                <div><dt class="text-xs text-gray-500">Viagens</dt><dd class="font-semibold text-tinta">{{ $item['viagens'] }}</dd></div>
+                                <div><dt class="text-xs text-gray-500">Motoristas</dt><dd class="font-semibold text-tinta">{{ $item['motoristas'] }}</dd></div>
+                            </dl>
+                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-roxo-700 group-hover:underline">Abrir filial <x-ui.icon name="chevron-right" class="size-3.5" /></span>
+                        </a>
+                    </li>
                 @endforeach
-                @if (($inconsistencias ?? 0) > 0)
-                    <x-ui.alert tipo="aviso">
-                        <strong>{{ $inconsistencias }}</strong> ponto(s) para conferir neste período.
-                        <a href="{{ route('relatorios.show', ['relatorio' => 'inconsistencias', 'periodo' => 'personalizado', 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="font-medium underline">Ver inconsistências</a>
-                    </x-ui.alert>
-                @endif
-            </div>
+            </ul>
         @endif
-
-        {{-- KPIs --}}
-        <div class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-            @can('viagens.ver_valores')
-                <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao">
-                    <p class="text-xs font-medium text-gray-500">Faturamento</p>
-                    <p class="mt-3 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($kpis['frete']) }}</p>
-                    <p class="mt-1 text-xs text-gray-500">{{ $kpis['viagens'] }} viagem(ns) concluída(s)</p>
-                </div>
-            @endcan
-            @can('comissoes.ver')
-                <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao">
-                    <p class="text-xs font-medium text-gray-500">Comissões</p>
-                    <p class="mt-3 text-xl font-semibold text-roxo-700 sm:text-2xl">R$ {{ Numero::formatar($kpis['comissao']) }}</p>
-                    <p class="mt-1 text-xs text-gray-500">Devido aos motoristas</p>
-                </div>
-            @endcan
-            <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Combustível</p>
-                <p class="mt-3 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($kpis['abastecimento']) }}</p>
-                <p class="mt-1 text-xs text-gray-500">{{ Numero::formatar($kpis['litros'], 1) }} litros</p>
-            </div>
-            @if (auth()->user()->can('viagens.ver_valores') && auth()->user()->can('comissoes.ver'))
-                <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao" title="Faturamento − comissão − combustível. Manutenção não entra.">
-                    <p class="text-xs font-medium text-gray-500">Líquido</p>
-                    <p @class(['mt-3 text-xl font-semibold sm:text-2xl', 'text-emerald-700' => bccomp($kpis['liquido'], '0', 2) >= 0, 'text-red-700' => bccomp($kpis['liquido'], '0', 2) < 0])>R$ {{ Numero::formatar($kpis['liquido']) }}</p>
-                    <p class="mt-1 text-xs text-gray-500">Faturamento − comissão − combustível</p>
-                </div>
-            @endif
-            <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Km rodados</p>
-                <p class="mt-3 text-xl font-semibold text-tinta sm:text-2xl">{{ Numero::formatar($kpis['km'], 0) }} km</p>
-            </div>
-            <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao" title="Σ km ÷ Σ litros dos abastecimentos de tanque cheio.">
-                <p class="text-xs font-medium text-gray-500">Média km/l</p>
-                <p class="mt-3 text-xl font-semibold text-tinta sm:text-2xl">{{ $kpis['media'] !== null ? Numero::formatar($kpis['media'], 2) : '—' }}</p>
-                <p class="mt-1 text-xs text-gray-500">Média ponderada do período</p>
-            </div>
-            @can('manutencoes.ver_valores')
-                <div class="rounded-2xl border border-borda bg-white p-5 shadow-cartao" title="Informativo: não entra no líquido.">
-                    <p class="text-xs font-medium text-gray-500">Manutenção</p>
-                    <p class="mt-3 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($kpis['manutencao']) }}</p>
-                    <p class="mt-1 text-xs text-gray-500">Informativo</p>
-                </div>
-            @endcan
-        </div>
-
-        <div class="grid gap-6 xl:grid-cols-2">
-            @can('viagens.ver_valores')
-                <x-ui.card title="Principais rotas" description="Maior faturamento no período.">
-                    @if ($topRotas->isEmpty())
-                        <p class="py-6 text-center text-sm text-gray-500">Sem viagens concluídas no período.</p>
-                    @else
-                        <ul class="divide-y divide-borda">
-                            @foreach ($topRotas as $rota)
-                                <li class="flex items-center justify-between gap-3 py-2.5 text-sm" wire:key="rota-{{ $loop->index }}">
-                                    <span class="min-w-0"><span class="block truncate font-medium text-tinta">{{ $rota['rota'] }}</span><span class="text-xs text-gray-500">{{ $rota['viagens'] }} viagem(ns)</span></span>
-                                    <span class="shrink-0 font-semibold text-tinta">R$ {{ Numero::formatar($rota['frete']) }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </x-ui.card>
-            @endcan
-
-            @can('abastecimentos.ver')
-                <x-ui.card title="Consumo por veículo" description="Veículos que mais abasteceram no período.">
-                    @if ($consumo->isEmpty())
-                        <p class="py-6 text-center text-sm text-gray-500">Sem abastecimentos no período.</p>
-                    @else
-                        <ul class="divide-y divide-borda">
-                            @foreach ($consumo as $linha)
-                                <li class="flex items-center justify-between gap-3 py-2.5 text-sm" wire:key="consumo-{{ $loop->index }}">
-                                    <span class="min-w-0"><span class="block font-medium text-tinta">{{ $linha['veiculo'] }}</span><span class="text-xs text-gray-500">{{ Numero::formatar($linha['litros'], 1) }} L · R$ {{ Numero::formatar($linha['valor']) }}</span></span>
-                                    <span class="shrink-0 font-semibold text-tinta">{{ $linha['media'] !== null ? Numero::formatar($linha['media'], 2).' km/l' : '—' }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                    @can('relatorios.ver')
-                        <a href="{{ route('relatorios.show', ['relatorio' => 'consumo-por-veiculo', 'periodo' => 'personalizado', 'de' => $periodoEscolhido->de(), 'ate' => $periodoEscolhido->ate()]) }}" wire:navigate class="btn btn-link mt-3">Ver relatório completo</a>
-                    @endcan
-                </x-ui.card>
-            @endcan
-        </div>
     @endunless
 </div>

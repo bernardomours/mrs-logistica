@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Filial;
 use App\Models\User;
 use App\Support\PapeisDoSistema;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class GestaoDeUsuarios
             return false;
         }
 
-        foreach ($alvo->roles as $papel) {
+        foreach ($alvo->roles->reject(fn (Role $papel) => PapeisDoSistema::interno($papel->name)) as $papel) {
             if (! $this->podeAtribuir($ator, $papel)) {
                 return false;
             }
@@ -68,7 +69,7 @@ class GestaoDeUsuarios
 
     public function podeAtribuir(User $ator, Role $papel): bool
     {
-        if ($papel->name === PapeisDoSistema::MOTORISTA) {
+        if (! in_array($papel->name, PapeisDoSistema::atribuiveis(), true)) {
             return false;
         }
 
@@ -99,7 +100,7 @@ class GestaoDeUsuarios
         return Filial::query()->ativas()
             ->when($permitidas !== null, fn (Builder $q) => $q->whereKey($permitidas))
             ->orderBy('nome')
-            ->get(['id', 'nome', 'codigo']);
+            ->get(['id', 'nome', 'codigo', 'acesso_responsavel']);
     }
 
     /** Usuários que o ator enxerga na lista (sem os de motorista; limitado às suas filiais). */
@@ -169,6 +170,10 @@ class GestaoDeUsuarios
             throw ValidationException::withMessages(['papel' => 'Você não pode atribuir este papel.']);
         }
 
+        if ($papel === PapeisDoSistema::FILIAL && count(array_unique($filiaisIds)) !== 1) {
+            throw ValidationException::withMessages(['filiais' => 'O perfil Filial precisa de exatamente uma filial.']);
+        }
+
         $permitidas = $this->filiais->permitidas($ator);
 
         foreach ($filiaisIds as $filialId) {
@@ -186,6 +191,52 @@ class GestaoDeUsuarios
         }
 
         return $role;
+    }
+
+    /**
+     * Painel da tela de Usuários: uma linha por filial visível ao ator, com o acesso do responsável,
+     * os logins (ativos e inativos), o último acesso e os motoristas (total e com acesso ao portal).
+     *
+     * @return Collection<int, array{filial: Filial, usuarios_ativos: int, usuarios_inativos: int, ultimo_acesso: ?CarbonImmutable, motoristas: int, motoristas_portal: int}>
+     */
+    public function painelDasFiliais(User $ator): Collection
+    {
+        $permitidas = $this->filiais->permitidas($ator);
+
+        $filiais = Filial::query()
+            ->when($permitidas !== null, fn (Builder $q) => $q->whereKey($permitidas))
+            ->orderByDesc('ativo')->orderBy('nome')->get();
+
+        $ids = $filiais->modelKeys();
+
+        $logins = DB::table('filial_user')
+            ->join('users', 'users.id', '=', 'filial_user.user_id')
+            ->whereIn('filial_user.filial_id', $ids)
+            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('model_has_roles')
+                ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+                ->whereColumn('model_has_roles.model_id', 'users.id')
+                ->where('model_has_roles.model_type', (new User)->getMorphClass())
+                ->where('roles.name', PapeisDoSistema::MOTORISTA))
+            ->groupBy('filial_user.filial_id')
+            ->selectRaw('filial_user.filial_id as filial_id')
+            ->selectRaw('sum(case when users.ativo = 1 then 1 else 0 end) as ativos')
+            ->selectRaw('sum(case when users.ativo = 1 then 0 else 1 end) as inativos')
+            ->selectRaw('max(users.ultimo_login_at) as ultimo')
+            ->get()->keyBy('filial_id');
+
+        $motoristas = DB::table('motoristas')->whereIn('filial_id', $ids)->where('ativo', true)
+            ->groupBy('filial_id')
+            ->selectRaw('filial_id, count(*) as total, sum(case when user_id is not null then 1 else 0 end) as portal')
+            ->get()->keyBy('filial_id');
+
+        return $filiais->map(fn (Filial $filial) => [
+            'filial' => $filial,
+            'usuarios_ativos' => (int) ($logins[$filial->id]->ativos ?? 0),
+            'usuarios_inativos' => (int) ($logins[$filial->id]->inativos ?? 0),
+            'ultimo_acesso' => isset($logins[$filial->id]->ultimo) ? CarbonImmutable::parse($logins[$filial->id]->ultimo) : null,
+            'motoristas' => (int) ($motoristas[$filial->id]->total ?? 0),
+            'motoristas_portal' => (int) ($motoristas[$filial->id]->portal ?? 0),
+        ]);
     }
 
     /** Derruba as sessões abertas do usuário (somente com sessão em banco). */

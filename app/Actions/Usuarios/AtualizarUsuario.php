@@ -3,6 +3,7 @@
 namespace App\Actions\Usuarios;
 
 use App\Models\User;
+use App\Services\AcessoDoResponsavel;
 use App\Services\FilialAtual;
 use App\Services\GestaoDeUsuarios;
 use App\Support\PapeisDoSistema;
@@ -27,7 +28,7 @@ class AtualizarUsuario
             throw new AuthorizationException('Você não tem permissão para editar este usuário.');
         }
 
-        $papelAtual = $alvo->getRoleNames()->first();
+        $papelAtual = $alvo->perfil();
         $mudouPapel = $papelAtual !== $dados['papel'];
         $ehOProprio = $ator->is($alvo);
 
@@ -78,6 +79,7 @@ class AtualizarUsuario
             $filiaisDepois = collect($dados['filiais'])->map(fn ($id) => (int) $id)->unique()->sort()->values()->all();
             $alvo->filiais()->sync($filiaisDepois);
             $this->filiais->esquecer();
+            app(AcessoDoResponsavel::class)->sincronizar($alvo->fresh());
 
             $mudancas = [];
             foreach ($antes as $campo => $valor) {

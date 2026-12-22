@@ -11,7 +11,7 @@
     </a>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-gray-500">Olá, <strong class="text-tinta">{{ $primeiroNome }}</strong>. Este é o panorama das suas viagens e da sua comissão.</p>
+        <p class="text-sm text-gray-500">Olá, <strong class="text-tinta">{{ $primeiroNome }}</strong>. Panorama das suas viagens.</p>
 
         {{-- Semana ou mês --}}
         <div class="inline-flex rounded-xl border border-borda bg-white p-1 shadow-cartao" role="group" aria-label="Período">
@@ -60,7 +60,7 @@
             :atual="$ehMesAtual ? null : 'irParaMes(\''.$mesAtualChave.'\')'" atual-rotulo="Ir para o mês atual" />
 
         <div class="rounded-2xl bg-marinho-900 p-5 text-white shadow-cartao">
-            <p class="text-sm text-marinho-200">Comissão do mês</p>
+            <p class="text-sm text-marinho-200">Faturamento do mês</p>
             <p class="mt-2 text-4xl font-bold tracking-tight">R$ {{ Numero::formatar($mesResumo->comissao) }}</p>
             <dl class="mt-4 grid gap-2 border-t border-white/10 pt-3 text-sm sm:grid-cols-3">
                 <div><dt class="text-marinho-200">Recebida</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoRecebida) }}</dd></div>

@@ -36,14 +36,34 @@ class ViagemDoMotoristaForm extends FormularioBase
         ];
     }
 
+    public function preencher(Viagem $viagem): void
+    {
+        $this->data_viagem = $viagem->data_viagem->toDateString();
+        $this->origem_local_id = (string) $viagem->origem_local_id;
+        $this->destino_local_id = (string) $viagem->destino_local_id;
+    }
+
+    public function editar(Viagem $viagem): Viagem
+    {
+        $this->validate();
+
+        return $this->executar(fn () => app(RegistrarViagemDoMotorista::class)->editar(Auth::user(), $viagem, $this->dados()));
+    }
+
     public function registrar(): Viagem
     {
         $this->validate();
 
-        return $this->executar(fn () => app(RegistrarViagemDoMotorista::class)->handle(Auth::user(), [
+        return $this->executar(fn () => app(RegistrarViagemDoMotorista::class)->handle(Auth::user(), $this->dados()));
+    }
+
+    /** @return array{data_viagem: string, origem_local_id: int, destino_local_id: int} */
+    private function dados(): array
+    {
+        return [
             'data_viagem' => $this->data_viagem,
             'origem_local_id' => (int) $this->origem_local_id,
             'destino_local_id' => (int) $this->destino_local_id,
-        ]));
+        ];
     }
 }

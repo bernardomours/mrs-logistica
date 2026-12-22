@@ -3,12 +3,13 @@
 namespace App\Actions\Filiais;
 
 use App\Models\Filial;
+use App\Services\AcessoDoResponsavel;
 use Illuminate\Validation\ValidationException;
 
 class AtualizarFilial
 {
     /**
-     * @param  array{nome: string, codigo: string, cnpj?: ?string, cidade?: ?string, uf?: ?string, telefone?: ?string, ativo?: bool}  $dados
+     * @param  array{nome: string, codigo: string, cnpj?: ?string, cidade?: ?string, uf?: ?string, telefone?: ?string, acesso_responsavel?: string, ativo?: bool}  $dados
      */
     public function handle(Filial $filial, array $dados): Filial
     {
@@ -20,6 +21,10 @@ class AtualizarFilial
         }
 
         $filial->update($dados);
+
+        if ($filial->wasChanged('acesso_responsavel')) {
+            app(AcessoDoResponsavel::class)->sincronizarFilial($filial);
+        }
 
         return $filial;
     }

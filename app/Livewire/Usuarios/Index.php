@@ -9,6 +9,7 @@ use App\Livewire\Concerns\WithFiltros;
 use App\Livewire\Concerns\WithOrdenacao;
 use App\Models\User;
 use App\Services\GestaoDeUsuarios;
+use App\Support\PapeisDoSistema;
 use App\Support\Texto;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,10 @@ class Index extends Component
     #[Url(history: true)]
     public string $papel = '';
 
+    /** Id da filial do filtro ('' = todas). */
+    #[Url(history: true)]
+    public string $filial = '';
+
     public function mount(): void
     {
         Gate::authorize('viewAny', User::class);
@@ -45,11 +50,22 @@ class Index extends Component
 
     protected function filtrosPadrao(): array
     {
-        return ['busca' => '', 'status' => 'todos', 'papel' => ''];
+        return ['busca' => '', 'status' => 'todos', 'papel' => '', 'filial' => ''];
     }
 
     public function updatedPapel(): void
     {
+        $this->resetPage();
+    }
+
+    public function updatedFilial(): void
+    {
+        $this->resetPage();
+    }
+
+    public function filtrarFilial(int $id): void
+    {
+        $this->filial = $this->filial === (string) $id ? '' : (string) $id;
         $this->resetPage();
     }
 
@@ -109,13 +125,23 @@ class Index extends Component
             ->when($this->status === 'ativos', fn (Builder $q) => $q->where('ativo', true))
             ->when($this->status === 'inativos', fn (Builder $q) => $q->where('ativo', false))
             ->when($this->papel !== '', fn (Builder $q) => $q->whereHas('roles', fn (Builder $r) => $r->where('name', $this->papel)))
+            ->when($this->filial !== '', fn (Builder $q) => $q->whereHas('filiais', fn (Builder $f) => $f->whereKey((int) $this->filial)))
             ->orderBy($this->colunaAtual(), $this->direcaoAtual())
             ->orderBy('id')
             ->paginate(15);
 
+        $gestao = app(GestaoDeUsuarios::class);
+        $visiveis = $this->consulta();
+
         return view('livewire.usuarios.index', [
             'usuarios' => $usuarios,
-            'papeis' => app(GestaoDeUsuarios::class)->papeisAtribuiveis(auth()->user()),
+            'papeis' => $gestao->papeisAtribuiveis(auth()->user()),
+            'painel' => $gestao->painelDasFiliais(auth()->user()),
+            'resumo' => [
+                'ativos' => (clone $visiveis)->where('ativo', true)->count(),
+                'inativos' => (clone $visiveis)->where('ativo', false)->count(),
+                'administradores' => (clone $visiveis)->whereHas('roles', fn (Builder $r) => $r->where('name', PapeisDoSistema::ADMIN))->count(),
+            ],
         ]);
     }
 }

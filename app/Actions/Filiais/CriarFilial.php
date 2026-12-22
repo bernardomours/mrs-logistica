@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class CriarFilial
 {
     /**
-     * @param  array{nome: string, codigo: string, cnpj?: ?string, cidade?: ?string, uf?: ?string, telefone?: ?string, ativo?: bool}  $dados
+     * @param  array{nome: string, codigo: string, cnpj?: ?string, cidade?: ?string, uf?: ?string, telefone?: ?string, acesso_responsavel?: string, ativo?: bool}  $dados
      */
     public function handle(array $dados, ?User $criador = null): Filial
     {

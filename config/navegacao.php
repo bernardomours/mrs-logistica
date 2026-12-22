@@ -10,7 +10,7 @@ return [
         [
             'rotulo' => null,
             'itens' => [
-                ['rotulo' => 'Dashboard', 'icone' => 'grid', 'rota' => 'dashboard', 'permissao' => null],
+                ['rotulo' => 'Visão geral', 'icone' => 'grid', 'rota' => 'dashboard', 'permissao' => null],
             ],
         ],
         [
@@ -42,7 +42,7 @@ return [
             'rotulo' => 'Administração',
             'itens' => [
                 ['rotulo' => 'Usuários', 'icone' => 'user-cog', 'rota' => 'usuarios.index', 'permissao' => 'usuarios.ver'],
-                ['rotulo' => 'Papéis', 'icone' => 'shield', 'rota' => 'papeis.index', 'permissao' => 'papeis.gerenciar'],
+                ['rotulo' => 'Perfis de acesso', 'icone' => 'shield', 'rota' => 'papeis.index', 'permissao' => 'papeis.gerenciar'],
                 ['rotulo' => 'Importação', 'icone' => 'upload', 'rota' => 'importacao.index', 'permissao' => 'importacao.executar'],
                 ['rotulo' => 'Auditoria', 'icone' => 'eye', 'rota' => 'auditoria.index', 'permissao' => 'auditoria.ver'],
                 ['rotulo' => 'Configurações', 'icone' => 'sliders', 'rota' => 'configuracoes.index', 'permissao' => 'configuracoes.editar'],
@@ -52,7 +52,7 @@ return [
 
     // Prefixo da rota => rótulo do módulo (breadcrumb).
     'modulos' => [
-        'dashboard' => 'Dashboard',
+        'dashboard' => 'Visão geral',
         'filiais' => 'Filiais',
         'motoristas' => 'Motoristas',
         'veiculos' => 'Veículos',
@@ -64,7 +64,7 @@ return [
         'fechamentos' => 'Fechamento semanal',
         'relatorios' => 'Relatórios',
         'usuarios' => 'Usuários',
-        'papeis' => 'Papéis',
+        'papeis' => 'Perfis de acesso',
         'importacao' => 'Importação',
         'auditoria' => 'Auditoria',
         'configuracoes' => 'Configurações',
@@ -74,6 +74,7 @@ return [
     // Sufixo da rota => rótulo da ação (breadcrumb).
     'acoes' => [
         'create' => 'Novo cadastro',
+        'filial' => 'Filial',
         'importar' => 'Importar planilha',
         'folha' => 'Folha da semana',
         'edit' => 'Editar',

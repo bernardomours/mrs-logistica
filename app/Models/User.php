@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\PapeisDoSistema;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -51,5 +52,19 @@ class User extends Authenticatable
     public function veTodasAsFiliais(): bool
     {
         return $this->can('filiais.ver_todas');
+    }
+
+    /** Perfil de acesso visível (Administrador, Filial ou Motorista); ignora o complemento interno de edição. */
+    public function perfil(): ?string
+    {
+        $nomes = $this->getRoleNames();
+
+        foreach (PapeisDoSistema::padrao() as $perfil) {
+            if ($nomes->contains($perfil)) {
+                return $perfil;
+            }
+        }
+
+        return $nomes->first(fn (string $nome) => ! PapeisDoSistema::interno($nome));
     }
 }

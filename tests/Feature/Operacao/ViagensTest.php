@@ -15,7 +15,6 @@ use App\Models\Filial;
 use App\Models\Local;
 use App\Models\Motorista;
 use App\Models\TarifaRota;
-use App\Models\User;
 use App\Models\Veiculo;
 use App\Models\Viagem;
 use App\Support\Dinheiro;
@@ -468,10 +467,8 @@ class ViagensTest extends TestCase
     {
         $admin = $this->usuarioComPapel('admin');
         app(CriarViagem::class)->handle($this->dados(), $admin);
-        $consulta = User::factory()->create();
-        $consulta->assignRole('consulta');
+        $consulta = $this->usuarioComPapel('consulta', [$this->filial]);
         $consulta->givePermissionTo('viagens.ver');
-        $consulta->filiais()->sync([$this->filial->id]);
 
         Livewire::actingAs($consulta)->test(Index::class)
             ->assertSee('Stenyo')->assertDontSee('4.491,69')->assertDontSee('Frete (faturamento)');

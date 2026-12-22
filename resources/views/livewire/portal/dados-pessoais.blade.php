@@ -12,7 +12,7 @@
 @endphp
 
 <div class="space-y-4">
-    <p class="text-sm text-gray-500">Estes são os dados do seu cadastro. Se algo estiver errado, fale com o escritório: só o administrador altera.</p>
+    <p class="text-sm text-gray-500">Dados do cadastro. Alterações somente pelo escritório.</p>
 
     <section class="rounded-2xl border border-borda bg-white shadow-cartao">
         <div class="flex items-start justify-between gap-3 px-4 pt-4">
@@ -95,4 +95,9 @@
             </div>
         @endif
     </section>
+
+    <p class="flex flex-wrap gap-x-5 text-sm">
+        <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Termos e condições</a>
+        <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Política de privacidade</a>
+    </p>
 </div>

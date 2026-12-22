@@ -199,12 +199,15 @@ class ResumoSemanal
      * Viagens como o motorista as vê: canceladas ficam de fora; as demais mostram status e valores próprios.
      *
      * @param  Collection<int, Viagem>  $viagens
-     * @return array<int, array{data: CarbonInterface, origem: string, destino: string, status: string, badge: string, concluida: bool, frete: string, comissao: string}>
+     * @return array<int, array{id: int, data: CarbonInterface, origem: string, destino: string, status: string, badge: string, concluida: bool, frete: string, comissao: string, editavel: bool}>
      */
     private function viagensDoPortal(Collection $viagens): array
     {
+        $trava = app(TravaDeSemana::class);
+
         return $viagens->reject(fn (Viagem $v) => $v->status === ViagemStatus::Cancelada)
             ->map(fn (Viagem $v) => [
+                'id' => $v->id,
                 'data' => $v->data_viagem,
                 'origem' => $v->origem->nome,
                 'destino' => $v->destino->nome,
@@ -214,6 +217,7 @@ class ResumoSemanal
                 'a_definir' => $v->status === ViagemStatus::Pendente && Dinheiro::comparar((string) $v->valor_frete, '0') <= 0,
                 'frete' => (string) $v->valor_frete,
                 'comissao' => (string) $v->comissao_valor,
+                'editavel' => $trava->dentroDaJanelaDoMotorista($v->data_viagem) && ! $trava->semanaFechada($v->motorista_id, $v->data_viagem),
             ])->values()->all();
     }
 

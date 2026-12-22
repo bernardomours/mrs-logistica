@@ -4,14 +4,31 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Tokens de design — modelo visual: sidebar azul-marinho + destaque roxo + faixas lilás
- * (ver CLAUDE.md §9). Ajuste aqui para mudar a identidade em todo o sistema.
+ * Tokens de design (CLAUDE.md Â§9). Identidade empresarial: menu azul-marinho, roxo como cor de aÃ§Ã£o,
+ * fonte Barlow (desenhada a partir da sinalizaÃ§Ã£o de rodovias), cantos retos e sem sombras.
+ * A hierarquia vem de peso, tamanho e borda, nÃ£o de efeitos.
  */
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    /* NÃºmeros grandes (valores dos painÃ©is). */
+    --font-numero: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
 
-    /* Azul-marinho: menu lateral, cabeçalho do portal e tela de login. */
+    /* Cantos retos em todo o sistema (rounded-full continua redondo). */
+    --radius-xs: 1px;
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-xl: 2px;
+    --radius-2xl: 2px;
+    --radius-3xl: 2px;
+
+    /* Sem sombras em superfÃ­cies; sÃ³ menus suspensos e janelas usam sombra. */
+    --shadow-2xs: none;
+    --shadow-xs: none;
+    --shadow-sm: none;
+
+    /* Azul-marinho: menu lateral, cabeÃ§alho do portal e tela de login. */
     --color-marinho-950: #12142c;
     --color-marinho-900: #1b1f3b;
     --color-marinho-800: #262b52;
@@ -30,10 +47,11 @@
 
     /* Neutros com leve tom arroxeado. */
     --color-tinta: #1c1f3a;
-    --color-fundo: #f7f7fb;
-    --color-borda: #e5e7f0;
+    --color-fundo: #f3f4f8;
+    --color-borda: #dcdfea;
+    --color-borda-forte: #c3c7d8;
 
-    --shadow-cartao: 0 1px 2px rgb(28 31 58 / 0.05);
+    --shadow-cartao: none;
 }
 
 @layer base {
@@ -45,9 +63,11 @@
 
     body {
         background-color: var(--color-fundo);
+        letter-spacing: 0.015em;
+        font-variant-numeric: tabular-nums;
     }
 
-    /* Todo o texto do sistema em MAIÚSCULAS (só exibição; os dados gravados não mudam). */
+    /* Todo o texto do sistema em MAIÃšSCULAS (sÃ³ exibiÃ§Ã£o; os dados gravados nÃ£o mudam). */
     body,
     input,
     select,
@@ -57,7 +77,7 @@
         text-transform: uppercase;
     }
 
-    /* E-mail, senha e endereço web ficam como foram digitados. */
+    /* E-mail, senha e endereÃ§o web ficam como foram digitados. */
     input[type='email'],
     input[type='password'],
     input[type='url'],
@@ -72,9 +92,9 @@
 }
 
 @layer components {
-    /* Campos de formulário */
+    /* Campos de formulÃ¡rio */
     .campo {
-        @apply block w-full rounded-lg border border-borda bg-white px-3 py-2 text-sm text-tinta shadow-cartao
+        @apply block min-h-11 w-full rounded-sm border border-borda-forte bg-white px-3 py-2 text-[15px] text-tinta sm:min-h-10 sm:text-sm
             placeholder:text-gray-400 focus:border-roxo-500 focus:outline-none focus:ring-2 focus:ring-roxo-200
             disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500;
     }
@@ -87,9 +107,9 @@
         @apply mb-1.5 block text-sm font-medium text-tinta;
     }
 
-    /* Botões */
+    /* BotÃµes */
     .btn {
-        @apply inline-flex min-h-10 items-center justify-center gap-2 align-middle rounded-lg border px-4 py-2 text-sm font-medium
+        @apply inline-flex min-h-11 items-center justify-center gap-2 align-middle rounded-sm border px-4 py-2 text-sm font-semibold tracking-wide sm:min-h-10
             transition focus:outline-none focus:ring-2 focus:ring-roxo-200 disabled:cursor-not-allowed disabled:opacity-60;
     }
 
@@ -98,7 +118,7 @@
     }
 
     .btn-secundario {
-        @apply border-borda bg-white text-tinta hover:bg-gray-50;
+        @apply border-borda-forte bg-white text-tinta hover:bg-fundo;
     }
 
     .btn-perigo {
@@ -128,5 +148,37 @@
 
     .tabela tbody tr:hover {
         @apply bg-roxo-50/40;
+    }
+}
+
+@layer components {
+    /* SuperfÃ­cie padrÃ£o: branca, borda fina, canto reto. */
+    .painel {
+        @apply rounded-sm border border-borda bg-white;
+    }
+
+    /* Valores em destaque (painÃ©is de faturamento). */
+    .numero {
+        font-family: var(--font-numero);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+    }
+}
+
+@layer base {
+    a:focus-visible,
+    button:focus-visible,
+    [role='button']:focus-visible {
+        outline: 2px solid var(--color-roxo-600);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
     }
 }

@@ -19,7 +19,14 @@
                     @else
                         <div class="flex items-center justify-between text-sm">
                             <span class="text-gray-600">Frete R$ {{ Numero::formatar($viagem['frete']) }}</span>
-                            <span class="font-semibold text-roxo-700">Comissão R$ {{ Numero::formatar($viagem['comissao']) }}</span>
+                            <span class="font-semibold text-roxo-700">Faturamento R$ {{ Numero::formatar($viagem['comissao']) }}</span>
+                        </div>
+                    @endif
+                    @if ($viagem['editavel'] ?? false)
+                        <div class="pt-1">
+                            <a href="{{ route('portal.viagens.editar', $viagem['id']) }}" wire:navigate class="btn btn-secundario min-h-11 w-full sm:w-auto">
+                                <x-ui.icon name="pencil" class="size-4" /> Editar
+                            </a>
                         </div>
                     @endif
                 </li>

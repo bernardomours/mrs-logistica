@@ -87,6 +87,32 @@ class TravaDeSemana
         }
     }
 
+    /** Primeiro dia em que o motorista ainda registra ou edita viagens: a segunda-feira da semana anterior. */
+    public function inicioDaJanelaDoMotorista(): CarbonImmutable
+    {
+        return SemanaIso::atual()->anterior()->inicio;
+    }
+
+    /** A data está na semana anterior ou na atual, sem passar de hoje? */
+    public function dentroDaJanelaDoMotorista(DateTimeInterface|string $data): bool
+    {
+        $dia = CarbonImmutable::parse($data)->startOfDay();
+
+        return ! $dia->lessThan($this->inicioDaJanelaDoMotorista()) && ! $dia->greaterThan(CarbonImmutable::today());
+    }
+
+    /** O motorista só registra ou edita viagens da semana anterior e da atual. */
+    public function garantirJanelaDoMotorista(DateTimeInterface|string $data, string $campo): void
+    {
+        if (CarbonImmutable::parse($data)->startOfDay()->greaterThan(CarbonImmutable::today())) {
+            throw ValidationException::withMessages([$campo => 'A data da viagem não pode ser no futuro.']);
+        }
+
+        if (! $this->dentroDaJanelaDoMotorista($data)) {
+            throw ValidationException::withMessages([$campo => 'Só é possível lançar viagens da semana anterior ou da atual.']);
+        }
+    }
+
     private function recusaPorData(DateTimeInterface|string $data, string $campo): ValidationException
     {
         $semana = SemanaIso::deData($data);

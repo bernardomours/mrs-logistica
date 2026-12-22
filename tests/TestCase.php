@@ -4,8 +4,12 @@ namespace Tests;
 
 use App\Models\Filial;
 use App\Models\User;
+use App\Services\AcessoDoResponsavel;
 use Database\Seeders\PapeisEPermissoesSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+use Tests\Support\PapeisDeTeste;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -24,12 +28,20 @@ abstract class TestCase extends BaseTestCase
     {
         $this->semearPapeis();
 
+        // Papéis antigos continuam disponíveis só nos testes, com o mesmo conjunto de permissões de antes.
+        if (isset(PapeisDeTeste::todos()[$papel])) {
+            Role::findOrCreate($papel, 'web')->syncPermissions(PapeisDeTeste::todos()[$papel]);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
         $usuario = User::factory()->create($atributos + ['ativo' => true, 'deve_trocar_senha' => false]);
         $usuario->assignRole($papel);
 
         if ($filiais !== []) {
             $usuario->filiais()->sync(array_map(fn (Filial $f) => $f->getKey(), $filiais));
         }
+
+        app(AcessoDoResponsavel::class)->sincronizar($usuario);
 
         return $usuario;
     }

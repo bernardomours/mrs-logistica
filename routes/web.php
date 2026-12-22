@@ -8,6 +8,8 @@ use App\Http\Controllers\ModeloTarifasController;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
 use App\Livewire\Fechamentos;
+use App\Livewire\Papeis;
+use App\Livewire\Perfil;
 use App\Livewire\Portal;
 use App\Livewire\Relatorios;
 use App\Livewire\Tarifas;
@@ -18,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 Route::redirect('/', '/painel');
+
+Route::view('/termos', 'documentos.termos')->name('termos');
+Route::view('/privacidade', 'documentos.privacidade')->name('privacidade');
 
 Route::middleware('guest')->group(function () {
     Route::get('/entrar', Auth\Login::class)->name('login');
@@ -36,12 +41,16 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('usuario.ok')->group(function () {
         Route::get('/painel', Dashboard\Index::class)->name('dashboard');
+        Route::get('/painel/filiais/{filial}', Dashboard\Filial::class)->whereNumber('filial')->name('dashboard.filial');
+        Route::get('/perfil', Perfil\Index::class)->name('perfil');
+        Route::get('/perfis-de-acesso', Papeis\Index::class)->middleware('can:papeis.gerenciar')->name('papeis.index');
 
         // Portal do motorista (RN-21): somente leitura, sempre dos dados do próprio usuário
         Route::middleware('can:portal.acessar')->prefix('motorista')->group(function () {
             Route::get('/', Portal\Dashboard::class)->name('portal.dashboard');
             Route::get('/viagens', Portal\Viagens::class)->name('portal.viagens');
             Route::get('/viagens/registrar', Portal\RegistrarViagem::class)->name('portal.viagens.registrar');
+            Route::get('/viagens/{viagem}/editar', Portal\RegistrarViagem::class)->whereNumber('viagem')->name('portal.viagens.editar');
             Route::get('/abastecimentos', Portal\Abastecimentos::class)->name('portal.abastecimentos');
             Route::get('/dados-pessoais', Portal\DadosPessoais::class)->name('portal.dados');
         });
@@ -58,7 +67,6 @@ Route::middleware('auth')->group(function () {
             'manutencoes' => 'manutencao',
             'tarifas' => 'tarifa',
             'usuarios' => 'usuario',
-            'papeis' => 'papel',
         ];
 
         // Importação de tarifas por planilha (planilha de origem, destino e valor)

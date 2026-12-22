@@ -3,50 +3,67 @@
 namespace App\Support;
 
 /**
- * Papéis que já vêm com o sistema (CLAUDE.md §7): rótulos em português e quais são protegidos.
- * Papéis criados pelo usuário usam o próprio nome como rótulo.
+ * Perfis de acesso do sistema (CLAUDE.md §7): Administrador, Filial e Motorista. São fixos.
+ *
+ * `filial_edicao` é interno: complementa o perfil Filial com as permissões de escrita quando a filial
+ * do responsável está como "Visualizar e editar" (ver `AcessoDoResponsavel`). Nunca aparece na tela.
  */
 final class PapeisDoSistema
 {
     public const ADMIN = 'admin';
 
+    public const FILIAL = 'filial';
+
+    public const FILIAL_EDICAO = 'filial_edicao';
+
     public const MOTORISTA = 'motorista';
 
     /** @var array<string, array{rotulo: string, descricao: string}> */
-    private const PADRAO = [
-        'admin' => ['rotulo' => 'Administrador', 'descricao' => 'Acesso total, em todas as filiais. Não pode ser alterado.'],
-        'gestor' => ['rotulo' => 'Gestor', 'descricao' => 'Vê tudo, emite relatórios e fecha semanas em todas as filiais.'],
-        'gerente_filial' => ['rotulo' => 'Gerente de filial', 'descricao' => 'Gestor restrito às filiais vinculadas.'],
-        'financeiro' => ['rotulo' => 'Financeiro', 'descricao' => 'Tarifas, comissões, fechamentos e relatórios.'],
-        'operacional' => ['rotulo' => 'Operacional', 'descricao' => 'Lança viagens, abastecimentos e manutenções das suas filiais.'],
-        'consulta' => ['rotulo' => 'Consulta', 'descricao' => 'Somente leitura, sem valores financeiros.'],
-        'motorista' => ['rotulo' => 'Motorista', 'descricao' => 'Portal do motorista: vê os próprios dados e registra viagens. Criado pelo cadastro de motoristas; não pode ser alterado.'],
+    private const PERFIS = [
+        'admin' => ['rotulo' => 'Administrador', 'descricao' => 'Todas as filiais, usuários e configurações.'],
+        'filial' => ['rotulo' => 'Filial', 'descricao' => 'Dados da própria filial. Edição conforme o acesso definido na filial.'],
+        'motorista' => ['rotulo' => 'Motorista', 'descricao' => 'Portal do motorista: próprios dados e viagens.'],
     ];
 
-    /** @return array<int, string> */
+    /** Perfis visíveis, na ordem de exibição. @return array<int, string> */
     public static function padrao(): array
     {
-        return array_keys(self::PADRAO);
+        return array_keys(self::PERFIS);
+    }
+
+    /** Perfis que a tela de Usuários atribui (o de motorista nasce no cadastro de motoristas). @return array<int, string> */
+    public static function atribuiveis(): array
+    {
+        return [self::ADMIN, self::FILIAL];
     }
 
     public static function ehDoSistema(string $nome): bool
     {
-        return isset(self::PADRAO[$nome]);
+        return isset(self::PERFIS[$nome]) || $nome === self::FILIAL_EDICAO;
     }
 
-    /** Papéis cujas permissões e nome não podem ser mexidos pela tela. */
+    public static function interno(string $nome): bool
+    {
+        return $nome === self::FILIAL_EDICAO;
+    }
+
+    /** Todos os perfis são fixos. */
     public static function travado(string $nome): bool
     {
-        return in_array($nome, [self::ADMIN, self::MOTORISTA], true);
+        return self::ehDoSistema($nome);
     }
 
-    public static function rotulo(string $nome): string
+    public static function rotulo(?string $nome): string
     {
-        return self::PADRAO[$nome]['rotulo'] ?? $nome;
+        if ($nome === null) {
+            return 'Sem perfil';
+        }
+
+        return self::PERFIS[$nome]['rotulo'] ?? $nome;
     }
 
     public static function descricao(string $nome): ?string
     {
-        return self::PADRAO[$nome]['descricao'] ?? null;
+        return self::PERFIS[$nome]['descricao'] ?? null;
     }
 }

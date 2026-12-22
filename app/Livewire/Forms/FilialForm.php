@@ -4,6 +4,7 @@ namespace App\Livewire\Forms;
 
 use App\Actions\Filiais\AtualizarFilial;
 use App\Actions\Filiais\CriarFilial;
+use App\Enums\AcessoDaFilial;
 use App\Models\Filial;
 use App\Rules\Cnpj;
 use App\Support\Uf;
@@ -26,6 +27,8 @@ class FilialForm extends FormularioBase
 
     public string $telefone = '';
 
+    public string $acesso_responsavel = 'visualizar';
+
     public bool $ativo = true;
 
     /** @return array<string, mixed> */
@@ -40,6 +43,7 @@ class FilialForm extends FormularioBase
             'cidade' => ['nullable', 'string', 'max:100'],
             'uf' => ['nullable', Rule::in(Uf::siglas())],
             'telefone' => ['nullable', 'string', 'max:20'],
+            'acesso_responsavel' => ['required', Rule::enum(AcessoDaFilial::class)],
             'ativo' => ['boolean'],
         ];
     }
@@ -54,6 +58,7 @@ class FilialForm extends FormularioBase
             'cidade' => 'cidade',
             'uf' => 'UF',
             'telefone' => 'telefone',
+            'acesso_responsavel' => 'acesso do responsável',
         ];
     }
 
@@ -66,6 +71,7 @@ class FilialForm extends FormularioBase
         $this->cidade = (string) $filial->cidade;
         $this->uf = (string) $filial->uf;
         $this->telefone = (string) $filial->telefone;
+        $this->acesso_responsavel = $filial->acesso_responsavel->value;
         $this->ativo = $filial->ativo;
     }
 
@@ -93,6 +99,7 @@ class FilialForm extends FormularioBase
             'cidade' => $this->cidade !== '' ? trim($this->cidade) : null,
             'uf' => $this->uf !== '' ? $this->uf : null,
             'telefone' => $this->telefone !== '' ? trim($this->telefone) : null,
+            'acesso_responsavel' => $this->acesso_responsavel,
             'ativo' => $this->ativo,
         ];
     }

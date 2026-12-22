@@ -470,7 +470,7 @@ class PortalDoMotoristaTest extends TestCase
 
         $tela = Livewire::actingAs($acesso)->test(Dashboard::class)
             ->call('definirVisao', 'mes')->set('mes', '2026-10')
-            ->assertSee('Outubro de 2026')->assertSee('Comissão do mês')
+            ->assertSee('Outubro de 2026')->assertSee('Faturamento do mês')
             ->assertSee('539,00')                 // 269,50 + 269,50 (a viagem de 29/09 é de setembro)
             ->assertSee('8.983,38')               // frete das duas viagens de outubro
             ->assertSee('4.760,00')               // 2.040,00 + 2.720,00 abastecidos em outubro

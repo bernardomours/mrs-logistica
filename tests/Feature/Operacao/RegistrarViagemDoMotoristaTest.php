@@ -149,7 +149,7 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         $componente = Livewire::actingAs($this->acesso)->test(RegistrarViagem::class)
             ->set('form.origem_local_id', (string) $this->origem->id)
             ->set('form.destino_local_id', (string) $this->destino->id)
-            ->assertSee('ainda não tem tarifa');
+            ->assertSee('Rota sem tarifa');
 
         $this->tarifa();
         $componente->set('form.data_viagem', '2026-11-17')->assertSee('4.491,69')->assertSee('269,50');
@@ -178,7 +178,7 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         }
 
         Livewire::actingAs($this->acesso)->test(RegistrarViagem::class)
-            ->assertSee('ainda não tem um veículo ligado')
+            ->assertSee('Nenhum veículo ligado')
             ->set('form.origem_local_id', (string) $this->origem->id)->set('form.destino_local_id', (string) $this->destino->id)
             ->call('registrar')->assertHasErrors('form.veiculo');
 
@@ -255,19 +255,73 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         $this->registrar();
     }
 
-    public function test_semana_que_ja_terminou_esta_travada_para_o_motorista(): void
+    public function test_motorista_so_lanca_viagem_da_semana_anterior_ou_da_atual(): void
     {
-        // Hoje é quarta, semana 47: a semana 46 (09 a 15/11) já acabou.
+        // Hoje é quarta, semana 47: a semana 46 (09 a 15/11) ainda é aceita; a 45 não.
+        $anterior = $this->registrar(['data_viagem' => '2026-11-12']);
+        $this->assertSame('2026-11-12', $anterior->data_viagem->toDateString());
+
         try {
-            $this->registrar(['data_viagem' => '2026-11-12']);
+            $this->registrar(['data_viagem' => '2026-11-06']);
             $this->fail('Registrar em semana encerrada deveria ser recusado.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('data_viagem', $e->errors());
         }
 
-        $this->assertSame(0, $this->todasAsViagens()->count());
+        $this->assertSame(1, $this->todasAsViagens()->count());
 
-        $this->actingAs($this->acesso)->get(route('portal.viagens.registrar'))->assertOk()->assertSee('min="2026-11-16"', false);
+        $this->actingAs($this->acesso)->get(route('portal.viagens.registrar'))->assertOk()->assertSee('min="2026-11-09"', false);
+    }
+
+    // ----- Edição pelo motorista -----
+
+    public function test_motorista_edita_a_propria_viagem_que_volta_para_conferencia(): void
+    {
+        $this->tarifa();
+        $viagem = $this->registrar();
+        app(ConfirmarViagem::class)->handle($viagem, $this->admin);
+        $outroDestino = Local::factory()->create(['nome' => 'Mossoró/RN']);
+
+        Livewire::actingAs($this->acesso)->test(RegistrarViagem::class, ['viagem' => $viagem->id])
+            ->assertSee('Editar viagem')
+            ->assertSet('form.destino_local_id', (string) $this->destino->id)
+            ->set('form.destino_local_id', (string) $outroDestino->id)
+            ->call('registrar')->assertHasNoErrors()->assertRedirect(route('portal.viagens'));
+
+        $viagem->refresh();
+        $this->assertSame(ViagemStatus::Pendente, $viagem->status);
+        $this->assertSame($outroDestino->id, $viagem->destino_local_id);
+        $this->assertSame('0.00', (string) $viagem->valor_frete, 'rota sem tarifa: frete a definir');
+        $this->assertSame($this->acesso->id, $viagem->updated_by);
+    }
+
+    public function test_motorista_nao_edita_viagem_fora_da_janela_nem_de_outro_motorista(): void
+    {
+        $antiga = Viagem::factory()->create([
+            'filial_id' => $this->filial->id, 'motorista_id' => $this->motorista->id, 'veiculo_id' => $this->veiculo->id,
+            'data_viagem' => '2026-11-04', 'status' => ViagemStatus::Concluida,
+        ]);
+        $outroMotorista = Motorista::factory()->for($this->filial)->create();
+        $deOutro = Viagem::factory()->create([
+            'filial_id' => $this->filial->id, 'motorista_id' => $outroMotorista->id, 'veiculo_id' => $this->veiculo->id,
+            'data_viagem' => '2026-11-17', 'status' => ViagemStatus::Concluida,
+        ]);
+
+        $this->actingAs($this->acesso)->get(route('portal.viagens.editar', $antiga))->assertNotFound();
+        $this->actingAs($this->acesso)->get(route('portal.viagens.editar', $deOutro))->assertNotFound();
+    }
+
+    public function test_lista_do_portal_mostra_editar_so_nas_viagens_editaveis(): void
+    {
+        $viagem = $this->registrar();
+
+        $this->actingAs($this->acesso)->get(route('portal.viagens'))->assertOk()
+            ->assertSee(route('portal.viagens.editar', $viagem), false);
+
+        Viagem::withoutGlobalScope(FilialScope::class)->whereKey($viagem->id)->update(['data_viagem' => '2026-11-04']);
+
+        $this->actingAs($this->acesso)->get(route('portal.viagens', ['semana' => '2026-W45']))->assertOk()
+            ->assertDontSee(route('portal.viagens.editar', $viagem), false);
     }
 
     // ----- Segurança -----
@@ -429,7 +483,7 @@ class RegistrarViagemDoMotoristaTest extends TestCase
         $this->registrar();
 
         Livewire::actingAs($this->admin)->test(DashboardAdmin::class)
-            ->assertSee('viagem registrada pelo motorista aguarda conferência')->assertSee('Conferir viagens');
+            ->assertSee('viagem aguarda')->assertSee('conferência')->assertSee('Conferir');
     }
 
     public function test_semana_com_viagem_pendente_nao_fecha(): void

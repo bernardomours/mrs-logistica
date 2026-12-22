@@ -44,55 +44,36 @@ class PapeisEPermissoesSeeder extends Seeder
         );
     }
 
-    /** @return array<string, array<int, string>> */
+    /**
+     * Perfis fixos (CLAUDE.md §7). `filial_edicao` é o complemento interno do perfil Filial quando a
+     * filial do responsável está como "Visualizar e editar".
+     *
+     * @return array<string, array<int, string>>
+     */
     public static function papeis(): array
     {
-        $todas = self::permissoes();
-        $somenteVer = array_values(array_filter($todas, fn ($p) => str_ends_with($p, '.ver') || str_ends_with($p, '.ver_valores')));
-        $semTodas = fn (array $lista) => array_values(array_diff($lista, ['filiais.ver_todas']));
-
-        $gestor = array_merge($somenteVer, [
-            'filiais.ver_todas', 'comissoes.ver', 'fechamentos.fechar',
-            'relatorios.ver', 'relatorios.exportar', 'dashboard.ver',
-        ]);
-
-        $gerenteFilial = array_merge($semTodas($somenteVer), [
-            'motoristas.criar', 'motoristas.editar', 'veiculos.criar', 'veiculos.editar',
-            'viagens.criar', 'viagens.editar', 'viagens.cancelar',
-            'abastecimentos.criar', 'abastecimentos.editar',
-            'manutencoes.criar', 'manutencoes.editar',
-            'comissoes.ver', 'fechamentos.fechar',
-            'relatorios.ver', 'relatorios.exportar', 'dashboard.ver',
-        ]);
-
         return [
-            'admin' => $todas,
-            'gestor' => array_values(array_unique($gestor)),
-            'gerente_filial' => array_values(array_unique($gerenteFilial)),
-            'financeiro' => [
-                'filiais.ver', 'viagens.ver', 'viagens.ver_valores', 'abastecimentos.ver', 'manutencoes.ver', 'manutencoes.ver_valores',
-                'motoristas.ver', 'veiculos.ver',
-                'tarifas.ver', 'tarifas.criar', 'tarifas.editar', 'tarifas.excluir', 'tarifas.importar',
-                'locais.ver', 'locais.criar',
-                'comissoes.ver', 'comissoes.editar',
-                'fechamentos.ver', 'fechamentos.fechar', 'fechamentos.pagar',
-                'relatorios.ver', 'relatorios.exportar', 'dashboard.ver',
+            PapeisDoSistema::ADMIN => self::permissoes(),
+            PapeisDoSistema::FILIAL => [
+                'dashboard.ver', 'motoristas.ver', 'veiculos.ver',
+                'viagens.ver', 'viagens.ver_valores', 'abastecimentos.ver',
+                'manutencoes.ver', 'manutencoes.ver_valores',
+                'comissoes.ver', 'fechamentos.ver', 'relatorios.ver', 'relatorios.exportar',
             ],
-            'operacional' => [
-                'filiais.ver', 'motoristas.ver', 'veiculos.ver',
-                'locais.ver', 'locais.criar', 'locais.editar', 'postos.ver', 'postos.criar', 'postos.editar',
-                'viagens.ver', 'viagens.ver_valores', 'viagens.criar', 'viagens.editar', 'viagens.cancelar',
-                'abastecimentos.ver', 'abastecimentos.criar', 'abastecimentos.editar',
-                'manutencoes.ver', 'manutencoes.ver_valores', 'manutencoes.criar', 'manutencoes.editar',
-                'dashboard.ver',
+            PapeisDoSistema::FILIAL_EDICAO => [
+                'motoristas.criar', 'motoristas.editar', 'veiculos.criar', 'veiculos.editar',
+                'viagens.criar', 'viagens.editar', 'viagens.cancelar', 'comissoes.editar',
+                'abastecimentos.criar', 'abastecimentos.editar',
+                'manutencoes.criar', 'manutencoes.editar',
             ],
-            // Somente leitura, sem valores financeiros (frete, comissão, líquido) e sem usuários/auditoria.
-            'consulta' => array_values(array_filter(
-                $somenteVer,
-                fn ($p) => ! str_ends_with($p, '.ver_valores') && ! in_array($p, ['usuarios.ver', 'auditoria.ver', 'comissoes.ver'], true)
-            )),
-            'motorista' => ['portal.acessar'],
+            PapeisDoSistema::MOTORISTA => ['portal.acessar'],
         ];
+    }
+
+    /** Papéis de antes dos 3 perfis. Os usuários deles passam para o perfil Filial. @return array<int, string> */
+    public static function papeisAntigos(): array
+    {
+        return ['gestor', 'gerente_filial', 'financeiro', 'operacional', 'consulta'];
     }
 
     /**
@@ -116,13 +97,8 @@ class PapeisEPermissoesSeeder extends Seeder
         }
 
         foreach (self::papeis() as $papel => $permissoes) {
-            $role = Role::findOrCreate($papel, 'web');
-
-            // Papéis padrão editados na tela de Papéis não são sobrescritos ao rodar o seeder de novo:
-            // só são sincronizados quando nascem. Administrador e motorista são sempre mantidos como o sistema define.
-            if ($role->wasRecentlyCreated || PapeisDoSistema::travado($papel)) {
-                $role->syncPermissions(array_values(array_unique($permissoes)));
-            }
+            // Os perfis são fixos: sempre ficam como o sistema define.
+            Role::findOrCreate($papel, 'web')->syncPermissions(array_values(array_unique($permissoes)));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

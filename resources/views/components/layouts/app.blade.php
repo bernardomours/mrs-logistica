@@ -63,7 +63,7 @@
 
             <div class="flex items-center gap-3 sm:gap-4">
                 <x-ui.sino />
-                <span class="grid size-9 place-items-center rounded-full bg-roxo-100 text-xs font-semibold text-roxo-700" title="{{ $usuario->name }}">{{ $iniciais }}</span>
+                <a href="{{ route('perfil') }}" wire:navigate class="grid size-10 place-items-center rounded-full bg-roxo-100 text-xs font-semibold text-roxo-700" title="Meu perfil" aria-label="Meu perfil">{{ $iniciais }}</a>
             </div>
         </header>
 
