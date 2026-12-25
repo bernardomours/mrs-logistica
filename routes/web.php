@@ -14,6 +14,7 @@ use App\Livewire\Portal;
 use App\Livewire\Relatorios;
 use App\Livewire\Tarifas;
 use App\Livewire\Veiculos;
+use App\Livewire\Viagens;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth as AuthFacade;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +73,9 @@ Route::middleware('auth')->group(function () {
         // Importação de tarifas por planilha (planilha de origem, destino e valor)
         Route::get('/tarifas/importar', Tarifas\Importar::class)->name('tarifas.importar');
         Route::get('/tarifas/modelo', ModeloTarifasController::class)->name('tarifas.modelo');
+
+        // Importação de viagens pelos contratos Repom em PDF (valor líquido do frete)
+        Route::get('/viagens/importar', Viagens\Importar::class)->name('viagens.importar');
 
         // Relatórios (Fase 4): hub, relatório com filtro de período e exportação Excel
         Route::middleware('can:relatorios.ver')->group(function () {

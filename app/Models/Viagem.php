@@ -18,7 +18,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Fillable([
     'filial_id', 'motorista_id', 'veiculo_id', 'origem_local_id', 'destino_local_id', 'tarifa_rota_id',
     'data_viagem', 'valor_frete', 'comissao_percentual', 'comissao_valor', 'status',
-    'observacoes',
+    'observacoes', 'codigo_viagem_repom',
 ])]
 class Viagem extends Model
 {

@@ -57,6 +57,7 @@ final class CatalogoDePermissoes
                 'viagens.cancelar' => 'Cancelar viagens',
                 'viagens.excluir' => 'Excluir viagens',
                 'viagens.ver_valores' => 'Ver e digitar o valor do frete',
+                'viagens.importar' => 'Importar viagens de contratos em PDF',
             ]],
             'abastecimentos' => ['titulo' => 'Abastecimentos', 'permissoes' => [
                 'abastecimentos.ver' => 'Ver abastecimentos',

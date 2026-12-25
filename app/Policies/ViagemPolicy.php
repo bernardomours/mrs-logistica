@@ -28,6 +28,12 @@ class ViagemPolicy extends CadastroPolicy
         return $trava->viagemTravadaPorData($viagem) && ! $trava->podeAlterarSemanaEncerrada($user);
     }
 
+    /** Importar viagens a partir dos contratos Repom em PDF. */
+    public function importar(User $user): bool
+    {
+        return $user->can('viagens.importar');
+    }
+
     /** Excluir (exclusão lógica) é uma permissão própria (RN-12). */
     public function delete(User $user, Model $modelo): bool
     {

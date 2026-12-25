@@ -1,6 +1,11 @@
 <div>
     <x-ui.page-header eyebrow="MRS / Operação" title="Viagens" subtitle="Fretes realizados por motorista e veículo. Só viagens concluídas entram nos totais.">
         <x-slot:actions>
+            @can('importar', \App\Models\Viagem::class)
+                <a href="{{ route('viagens.importar') }}" wire:navigate class="btn btn-secundario">
+                    <x-ui.icon name="upload" class="size-4" /> Importar PDFs
+                </a>
+            @endcan
             @can('create', \App\Models\Viagem::class)
                 <a href="{{ route('viagens.create') }}" wire:navigate class="btn btn-primario">
                     <x-ui.icon name="plus" class="size-4" /> Nova viagem

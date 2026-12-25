@@ -75,7 +75,7 @@ return [
     'acoes' => [
         'create' => 'Novo cadastro',
         'filial' => 'Filial',
-        'importar' => 'Importar planilha',
+        'importar' => 'Importar',
         'folha' => 'Folha da semana',
         'edit' => 'Editar',
         'show' => 'Detalhes',

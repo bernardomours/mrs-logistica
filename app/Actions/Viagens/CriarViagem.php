@@ -47,6 +47,7 @@ class CriarViagem
             'comissao_valor' => Dinheiro::percentual($dados['valor_frete'], $percentual),
             'status' => $dados['status'] ?? ViagemStatus::Concluida->value,
             'observacoes' => $dados['observacoes'] ?? null,
+            'codigo_viagem_repom' => $dados['codigo_viagem_repom'] ?? null,
         ]);
         $viagem->created_by = $usuario->id;
         $viagem->save();

@@ -31,7 +31,7 @@ class PapeisEPermissoesSeeder extends Seeder
             $crud('tarifas'),
             ['tarifas.importar'],
             $crud('viagens', ['ver', 'criar', 'editar', 'excluir', 'cancelar']),
-            ['viagens.ver_valores'],
+            ['viagens.ver_valores', 'viagens.importar'],
             $crud('abastecimentos'),
             $crud('manutencoes'),
             ['manutencoes.ver_valores'],

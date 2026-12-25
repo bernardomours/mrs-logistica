@@ -74,6 +74,11 @@ class AtualizarViagem
             'status' => $dados['status'] ?? $viagem->status->value,
             'observacoes' => $dados['observacoes'] ?? null,
         ]);
+
+        if (array_key_exists('codigo_viagem_repom', $dados)) {
+            $viagem->codigo_viagem_repom = $dados['codigo_viagem_repom'];
+        }
+
         $viagem->updated_by = $usuario->id;
         $viagem->save();
 
