@@ -8,7 +8,7 @@
             @endforeach
         </select>
         @can('create', \App\Models\Local::class)
-            <button type="button" wire:click="$dispatch('abrir-novo-local', { alvo: 'origem' })" class="mt-1.5 text-xs font-medium text-roxo-700 hover:underline">+ Cadastrar novo local</button>
+            <button type="button" wire:click="$dispatch('abrir-novo-local', { alvo: 'origem' })" class="mt-1.5 text-xs font-medium text-aco-700 hover:underline">+ Cadastrar novo local</button>
         @endcan
     </x-ui.field>
 
@@ -20,7 +20,7 @@
             @endforeach
         </select>
         @can('create', \App\Models\Local::class)
-            <button type="button" wire:click="$dispatch('abrir-novo-local', { alvo: 'destino' })" class="mt-1.5 text-xs font-medium text-roxo-700 hover:underline">+ Cadastrar novo local</button>
+            <button type="button" wire:click="$dispatch('abrir-novo-local', { alvo: 'destino' })" class="mt-1.5 text-xs font-medium text-aco-700 hover:underline">+ Cadastrar novo local</button>
         @endcan
     </x-ui.field>
 

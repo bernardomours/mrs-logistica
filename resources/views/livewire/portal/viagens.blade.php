@@ -10,14 +10,14 @@
         <x-ui.icon name="plus" class="size-4" /> Registrar viagem
     </a>
 
-    <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Viagens conferidas</p>
-            <p class="mt-1 text-xl font-semibold text-tinta">{{ $resumo->qtdViagens }}</p>
+    <div class="faixa grid-cols-2 ">
+        <div>
+            <p class="legenda">Viagens conferidas</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $resumo->qtdViagens }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Faturamento da semana</p>
-            <p class="mt-1 text-xl font-semibold text-roxo-700">R$ {{ Numero::formatar($resumo->comissao) }}</p>
+        <div>
+            <p class="legenda">Faturamento da semana</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">R$ {{ Numero::formatar($resumo->comissao) }}</p>
         </div>
     </div>
 

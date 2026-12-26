@@ -8,6 +8,7 @@ use App\Models\Abastecimento;
 use App\Rules\NumeroBr;
 use App\Support\Dinheiro;
 use App\Support\Numero;
+use App\Support\Texto;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
@@ -64,7 +65,7 @@ class AbastecimentoForm extends FormularioBase
             'km_anterior' => ['nullable', new NumeroBr(0, 9999999.9, 1)],
             'tanque_cheio' => ['boolean'],
             'combustivel' => ['required', Rule::in(array_keys(config('frota.combustiveis')))],
-            'nota_fiscal' => ['nullable', 'string', 'max:50'],
+            'nota_fiscal' => ['nullable', 'string', 'max:60', fn (string $a, mixed $v, \Closure $falha) => mb_strlen((string) Texto::notaFiscal((string) $v)) > 50 ? $falha('A nota fiscal pode ter até 50 caracteres.') : null],
             'observacoes' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -137,22 +138,24 @@ class AbastecimentoForm extends FormularioBase
         };
     }
 
-    public function criar(): Abastecimento
+    /** @param  ?string  $fotoNota  caminho da foto da nota já guardada */
+    public function criar(?string $fotoNota = null): Abastecimento
     {
         $this->validate();
 
-        return $this->executar(fn () => app(CriarAbastecimento::class)->handle($this->dados(), Auth::user()));
+        return $this->executar(fn () => app(CriarAbastecimento::class)->handle($this->dados() + ['foto_nota' => $fotoNota], Auth::user()));
     }
 
-    public function atualizar(): Abastecimento
+    /** @param  ?string  $fotoNota  foto nova (nula mantém a atual) */
+    public function atualizar(?string $fotoNota = null): Abastecimento
     {
         $this->validate();
 
-        return $this->executar(fn () => app(AtualizarAbastecimento::class)->handle($this->abastecimento, $this->dados(), Auth::user()));
+        return $this->executar(fn () => app(AtualizarAbastecimento::class)->handle($this->abastecimento, $this->dados() + ['foto_nota' => $fotoNota], Auth::user()));
     }
 
     /** @return array<string, mixed> */
-    private function dados(): array
+    public function dados(): array
     {
         return [
             'veiculo_id' => (int) $this->veiculo_id,
@@ -166,7 +169,7 @@ class AbastecimentoForm extends FormularioBase
             'km_anterior' => Numero::paraDecimal($this->km_anterior, 1),
             'tanque_cheio' => $this->tanque_cheio,
             'combustivel' => $this->combustivel,
-            'nota_fiscal' => $this->nota_fiscal !== '' ? trim($this->nota_fiscal) : null,
+            'nota_fiscal' => Texto::notaFiscal($this->nota_fiscal),
             'observacoes' => $this->observacoes !== '' ? trim($this->observacoes) : null,
         ];
     }

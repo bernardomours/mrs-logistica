@@ -15,7 +15,7 @@
         <div class="flex items-center justify-between border-b border-borda px-4 py-3">
             <p class="text-sm font-semibold text-tinta">Notificações</p>
             @if (count($itens) > 0)
-                <span class="rounded-full bg-roxo-50 px-2 py-0.5 text-xs font-medium text-roxo-700">{{ count($itens) }}</span>
+                <span class="rounded-full bg-aco-50 px-2 py-0.5 text-xs font-medium text-aco-700">{{ count($itens) }}</span>
             @endif
         </div>
 

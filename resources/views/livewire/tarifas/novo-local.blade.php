@@ -1,6 +1,6 @@
 <div>
     @if ($aberto)
-        <div class="fixed inset-0 z-50 flex items-end justify-center bg-marinho-950/60 p-0 sm:items-center sm:p-4"
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-asfalto-950/60 p-0 sm:items-center sm:p-4"
              x-data x-on:keydown.escape.window="$wire.fechar()" role="dialog" aria-modal="true" aria-labelledby="titulo-novo-local">
             <div class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl" x-on:click.outside="$wire.fechar()">
                 <form wire:submit="salvar" novalidate>

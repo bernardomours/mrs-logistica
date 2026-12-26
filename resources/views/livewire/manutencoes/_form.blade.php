@@ -42,7 +42,7 @@
         <x-ui.alert tipo="aviso" class="sm:col-span-2">{{ $aviso }}</x-ui.alert>
     @endif
 
-    <div class="rounded-xl border border-borda bg-roxo-50/50 p-4 sm:col-span-2">
+    <div class="rounded-xl border border-borda bg-aco-50/50 p-4 sm:col-span-2">
         <p class="mb-3 text-sm font-medium text-tinta">Valores</p>
         <div class="grid gap-4 sm:grid-cols-3">
             <x-ui.field label="Peças (R$)" name="form.valor_pecas">

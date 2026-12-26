@@ -49,7 +49,7 @@
         </div>
     @elseif ($form->papel === \App\Support\PapeisDoSistema::ADMIN)
         <div class="flex items-end">
-            <p class="flex min-h-11 w-full items-center border border-roxo-100 bg-roxo-50 px-3 text-sm text-roxo-700 sm:min-h-10">Acesso a todas as filiais.</p>
+            <p class="flex min-h-11 w-full items-center border border-aco-100 bg-aco-50 px-3 text-sm text-aco-700 sm:min-h-10">Acesso a todas as filiais.</p>
         </div>
     @endif
 
@@ -61,12 +61,12 @@
 
     <div class="flex flex-col justify-end gap-3 pb-1">
         <label class="flex items-center gap-2 text-sm text-tinta">
-            <input type="checkbox" wire:model="form.deve_trocar_senha" class="size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+            <input type="checkbox" wire:model="form.deve_trocar_senha" class="size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
             Pedir para trocar a senha no próximo acesso
         </label>
 
         <label class="flex items-center gap-2 text-sm text-tinta">
-            <input type="checkbox" wire:model="form.ativo" @disabled($ehOProprio) class="size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+            <input type="checkbox" wire:model="form.ativo" @disabled($ehOProprio) class="size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
             Usuário ativo
         </label>
         @error('form.ativo')

@@ -16,25 +16,25 @@
 
     @include('livewire.manutencoes._alertas', ['alertas' => $alertas])
 
-    <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Hodômetro atual</p>
-            <p class="mt-2 text-xl font-semibold text-tinta sm:text-2xl">{{ $hodometro !== null ? Numero::formatar($hodometro, 1).' km' : '—' }}</p>
-            <p class="text-xs text-gray-500">Maior leitura conhecida</p>
+    <div class="faixa mb-6 grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="legenda">Hodômetro atual</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $hodometro !== null ? Numero::formatar($hodometro, 1).' km' : '—' }}</p>
+            <p class="mt-1 text-xs text-gray-500">Maior leitura conhecida</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Motorista padrão</p>
-            <p class="mt-2 text-lg font-semibold text-tinta">{{ $veiculo->motoristaPadrao?->nome ?? '—' }}</p>
-            <p class="text-xs text-gray-500">{{ $veiculo->ativo ? 'Veículo ativo' : 'Veículo inativo' }}</p>
+        <div>
+            <p class="legenda">Motorista padrão</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $veiculo->motoristaPadrao?->nome ?? '—' }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ $veiculo->ativo ? 'Veículo ativo' : 'Veículo inativo' }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Combustível (total)</p>
-            <p class="mt-2 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($totalCombustivel) }}</p>
+        <div>
+            <p class="legenda">Combustível (total)</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ Numero::formatar($totalCombustivel) }}</p>
         </div>
         @can('manutencoes.ver_valores')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Manutenção (total)</p>
-                <p class="mt-2 text-xl font-semibold text-roxo-700 sm:text-2xl">R$ {{ Numero::formatar($totalManutencao) }}</p>
+            <div>
+                <p class="legenda">Manutenção (total)</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">R$ {{ Numero::formatar($totalManutencao) }}</p>
             </div>
         @endcan
     </div>
@@ -47,7 +47,7 @@
                 @foreach ($linhaDoTempo as $evento)
                     @php($item = $evento['item'])
                     <li wire:key="evento-{{ $evento['tipo'] }}-{{ $item->id }}" class="flex items-start gap-3 py-3">
-                        <span @class(['mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', 'bg-roxo-50 text-roxo-700' => $evento['tipo'] === 'manutencao', 'bg-gray-100 text-gray-600' => $evento['tipo'] === 'abastecimento'])>
+                        <span @class(['mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', 'bg-aco-50 text-aco-700' => $evento['tipo'] === 'manutencao', 'bg-gray-100 text-gray-600' => $evento['tipo'] === 'abastecimento'])>
                             <x-ui.icon :name="$evento['tipo'] === 'manutencao' ? 'wrench' : 'fuel'" class="size-4" />
                         </span>
                         <div class="min-w-0 flex-1">

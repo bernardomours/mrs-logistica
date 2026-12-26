@@ -4,54 +4,69 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Tokens de design (CLAUDE.md Â§9). Identidade empresarial: menu azul-marinho, roxo como cor de aÃ§Ã£o,
- * fonte Barlow (desenhada a partir da sinalizaÃ§Ã£o de rodovias), cantos retos e sem sombras.
- * A hierarquia vem de peso, tamanho e borda, nÃ£o de efeitos.
+ * Tokens de design (CLAUDE.md §9, redesign de 25/12/2026).
+ * As cores saem da logo da MRS: grafite azulado do asfalto no menu, laranja da cabine do caminhão
+ * só para a ação principal e azul-aço para links, informação e seleção. Barlow (desenhada a partir
+ * da sinalização de rodovias) em caixa alta; Barlow Condensed nos números e nas placas.
+ * Cantos: 4px nos controles, 8px nos painéis. Sem sombras, exceto menus suspensos e janelas.
  */
 @theme {
     --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    /* NÃºmeros grandes (valores dos painÃ©is). */
     --font-numero: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
 
-    /* Cantos retos em todo o sistema (rounded-full continua redondo). */
-    --radius-xs: 1px;
-    --radius-sm: 2px;
-    --radius-md: 2px;
-    --radius-lg: 2px;
-    --radius-xl: 2px;
-    --radius-2xl: 2px;
-    --radius-3xl: 2px;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 8px;
+    --radius-2xl: 8px;
+    --radius-3xl: 12px;
 
-    /* Sem sombras em superfÃ­cies; sÃ³ menus suspensos e janelas usam sombra. */
     --shadow-2xs: none;
     --shadow-xs: none;
     --shadow-sm: none;
 
-    /* Azul-marinho: menu lateral, cabeÃ§alho do portal e tela de login. */
-    --color-marinho-950: #12142c;
-    --color-marinho-900: #1b1f3b;
-    --color-marinho-800: #262b52;
-    --color-marinho-700: #333a6b;
-    --color-marinho-300: #a9aed0;
-    --color-marinho-200: #cdd0e6;
+    /* Asfalto: menu lateral, login e cabeçalho do portal. */
+    --color-asfalto-950: #121a20;
+    --color-asfalto-900: #1c262e;
+    --color-asfalto-800: #26333d;
+    --color-asfalto-700: #34434f;
+    --color-asfalto-300: #93a3b0;
+    --color-asfalto-200: #c2ccd4;
 
-    /* Cor principal: roxo e a escala em volta dele. */
-    --color-roxo-50: #f5f3ff;
-    --color-roxo-100: #ede9fe;
-    --color-roxo-200: #ddd6fe;
-    --color-roxo-400: #a78bfa;
-    --color-roxo-500: #8b5cf6;
-    --color-roxo-600: #6d4bd8;
-    --color-roxo-700: #5a3cb8;
+    /* Laranja da cabine: só ação principal e item ativo do menu. */
+    --color-laranja-50: #fff4ec;
+    --color-laranja-100: #ffe3cf;
+    --color-laranja-400: #f5853f;
+    --color-laranja-500: #ea6a1e;
+    --color-laranja-600: #c4480c;
+    --color-laranja-700: #9c370a;
 
-    /* Neutros com leve tom arroxeado. */
-    --color-tinta: #1c1f3a;
-    --color-fundo: #f3f4f8;
-    --color-borda: #dcdfea;
-    --color-borda-forte: #c3c7d8;
+    /* Azul-aço: links, informação, seleção, foco. */
+    --color-aco-50: #eef4f9;
+    --color-aco-100: #dbe8f2;
+    --color-aco-200: #b9d1e4;
+    --color-aco-300: #8db3d2;
+    --color-aco-400: #5f93bd;
+    --color-aco-500: #3f78a6;
+    --color-aco-600: #2f6690;
+    --color-aco-700: #24527a;
 
-    --shadow-cartao: none;
+    /* Neutros frios, puxados para o asfalto (substituem o cinza padrão). */
+    --color-gray-50: #f6f7f9;
+    --color-gray-100: #eceff2;
+    --color-gray-200: #dde2e7;
+    --color-gray-300: #c3cad2;
+    --color-gray-400: #8c98a4;
+    --color-gray-500: #5f6d79;
+    --color-gray-600: #4a5763;
+    --color-gray-700: #36414b;
+
+    --color-tinta: #18212a;
+    --color-fundo: #f2f4f6;
+    --color-borda: #dde2e7;
+    --color-borda-forte: #c3cad2;
 }
 
 @layer base {
@@ -59,15 +74,17 @@
         font-family: var(--font-sans);
         color: var(--color-tinta);
         -webkit-text-size-adjust: 100%;
+        overflow-x: clip;
     }
 
     body {
         background-color: var(--color-fundo);
-        letter-spacing: 0.015em;
+        letter-spacing: 0.02em;
         font-variant-numeric: tabular-nums;
+        overflow-x: clip;
     }
 
-    /* Todo o texto do sistema em MAIÃšSCULAS (sÃ³ exibiÃ§Ã£o; os dados gravados nÃ£o mudam). */
+    /* Todo o texto do sistema em MAIÚSCULAS (só exibição; os dados gravados não mudam). */
     body,
     input,
     select,
@@ -77,7 +94,7 @@
         text-transform: uppercase;
     }
 
-    /* E-mail, senha e endereÃ§o web ficam como foram digitados. */
+    /* E-mail, senha e endereço web ficam como foram digitados. */
     input[type='email'],
     input[type='password'],
     input[type='url'],
@@ -89,88 +106,20 @@
     [x-cloak] {
         display: none !important;
     }
-}
 
-@layer components {
-    /* Campos de formulÃ¡rio */
-    .campo {
-        @apply block min-h-11 w-full rounded-sm border border-borda-forte bg-white px-3 py-2 text-[15px] text-tinta sm:min-h-10 sm:text-sm
-            placeholder:text-gray-400 focus:border-roxo-500 focus:outline-none focus:ring-2 focus:ring-roxo-200
-            disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500;
-    }
-
-    .campo-erro {
-        @apply border-red-400 focus:border-red-500 focus:ring-red-100;
-    }
-
-    .rotulo {
-        @apply mb-1.5 block text-sm font-medium text-tinta;
-    }
-
-    /* BotÃµes */
-    .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 align-middle rounded-sm border px-4 py-2 text-sm font-semibold tracking-wide sm:min-h-10
-            transition focus:outline-none focus:ring-2 focus:ring-roxo-200 disabled:cursor-not-allowed disabled:opacity-60;
-    }
-
-    .btn-primario {
-        @apply border-roxo-600 bg-roxo-600 text-white hover:bg-roxo-700;
-    }
-
-    .btn-secundario {
-        @apply border-borda-forte bg-white text-tinta hover:bg-fundo;
-    }
-
-    .btn-perigo {
-        @apply border-red-200 bg-white text-red-700 hover:bg-red-50;
-    }
-
-    .btn-link {
-        @apply border-transparent bg-transparent px-2 text-roxo-700 hover:bg-roxo-50;
-    }
-
-    /* Tabela */
-    .tabela {
-        @apply w-full text-left text-sm;
-    }
-
-    .tabela thead th {
-        @apply whitespace-nowrap border-b border-borda bg-gray-50/70 px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase;
-    }
-
-    .tabela tbody td {
-        @apply border-b border-borda px-4 py-3 align-middle;
-    }
-
-    .tabela tbody tr:last-child td {
-        @apply border-b-0;
-    }
-
-    .tabela tbody tr:hover {
-        @apply bg-roxo-50/40;
-    }
-}
-
-@layer components {
-    /* SuperfÃ­cie padrÃ£o: branca, borda fina, canto reto. */
-    .painel {
-        @apply rounded-sm border border-borda bg-white;
-    }
-
-    /* Valores em destaque (painÃ©is de faturamento). */
-    .numero {
-        font-family: var(--font-numero);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.01em;
-    }
-}
-
-@layer base {
     a:focus-visible,
     button:focus-visible,
-    [role='button']:focus-visible {
-        outline: 2px solid var(--color-roxo-600);
+    summary:focus-visible,
+    [role='button']:focus-visible,
+    input[type='checkbox']:focus-visible,
+    input[type='radio']:focus-visible {
+        outline: 2px solid var(--color-aco-600);
         outline-offset: 2px;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-aco-600);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -180,5 +129,161 @@
             transition-duration: 0.01ms !important;
             animation-duration: 0.01ms !important;
         }
+    }
+}
+
+@layer components {
+    /* Superfície padrão: branca, borda fina, 8px. */
+    .painel {
+        @apply rounded-lg border border-borda bg-white;
+    }
+
+    /* Números em destaque (valores, totais, placas). */
+    .numero {
+        font-family: var(--font-numero);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+    }
+
+    /* Rótulo curto de dado (cabeçalho de tabela, rótulo de indicador). */
+    .legenda {
+        @apply text-[11.5px] font-semibold tracking-[0.06em] text-gray-500;
+    }
+
+    /* Campos de formulário */
+    .campo {
+        @apply block min-h-11 w-full rounded-sm border border-borda-forte bg-white px-3 py-2 text-[15px] text-tinta sm:min-h-10 sm:text-sm
+            placeholder:text-gray-400 hover:border-gray-400 focus:border-aco-500 focus:ring-3 focus:ring-aco-100 focus:outline-none
+            disabled:cursor-not-allowed disabled:border-borda disabled:bg-gray-50 disabled:text-gray-500 read-only:bg-gray-50;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .campo-erro {
+        @apply border-red-500 hover:border-red-500 focus:border-red-600 focus:ring-red-100;
+    }
+
+    .rotulo {
+        @apply mb-1.5 block text-xs font-semibold tracking-[0.05em] text-gray-600;
+    }
+
+    /* Botões: um só estilo de ação principal (laranja da cabine). */
+    .btn {
+        @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-sm border px-4 py-2 align-middle text-[13px] font-semibold tracking-[0.06em] whitespace-nowrap sm:min-h-10
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aco-600 disabled:cursor-not-allowed disabled:opacity-55;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-primario {
+        @apply border-laranja-600 bg-laranja-600 text-white hover:border-laranja-700 hover:bg-laranja-700 active:bg-laranja-700;
+    }
+
+    .btn-secundario {
+        @apply border-borda-forte bg-white text-tinta hover:border-gray-400 hover:bg-gray-50 active:bg-gray-100;
+    }
+
+    .btn-perigo {
+        @apply border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50;
+    }
+
+    .btn-link {
+        @apply min-h-9 border-transparent bg-transparent px-2 text-aco-700 hover:bg-aco-50 sm:min-h-9;
+    }
+
+    .btn-icone {
+        @apply size-11 px-0 sm:size-10;
+    }
+
+    /* Tabela */
+    .tabela {
+        @apply w-full text-left text-sm;
+    }
+
+    .tabela thead th {
+        @apply sticky top-0 border-b border-borda bg-gray-50 px-4 py-2.5 text-[11.5px] font-semibold tracking-[0.06em] whitespace-nowrap text-gray-500;
+    }
+
+    .tabela tbody td {
+        @apply border-b border-gray-100 px-4 py-3 align-middle;
+    }
+
+    .tabela tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .tabela tbody tr:hover td {
+        @apply bg-aco-50/50;
+    }
+
+    .tabela tfoot td,
+    .tabela tfoot th {
+        @apply border-t border-borda bg-gray-50 px-4 py-3 font-semibold;
+    }
+
+    /* Faixa de indicadores: células separadas por linhas finas, sem cartões soltos. */
+    .faixa {
+        @apply flex flex-wrap gap-px overflow-hidden rounded-lg border border-borda bg-borda;
+    }
+
+    .faixa > * {
+        @apply min-w-0 flex-[1_1_9.5rem] bg-white px-4 py-3.5 sm:px-5;
+    }
+
+    /* Opção de um menu suspenso de ações. */
+    .menu-opcao {
+        @apply flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-[13px] font-semibold tracking-[0.04em] text-tinta hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-none;
+    }
+
+    .menu-opcao-perigo {
+        @apply text-red-700 hover:bg-red-50 focus-visible:bg-red-50;
+    }
+
+    /* Placa Mercosul: fundo branco, faixa azul no topo, letras condensadas. */
+    .placa {
+        @apply inline-flex items-center rounded-[3px] border border-asfalto-700 bg-white px-1.5 pt-[3px] pb-px leading-none whitespace-nowrap text-tinta;
+        font-family: var(--font-numero);
+        font-weight: 600;
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        border-top: 4px solid var(--color-aco-600);
+    }
+}
+
+/* Menu lateral recolhido (só no desktop). O estado fica em <html data-menu="recolhido">. */
+@media (min-width: 1024px) {
+    html[data-menu='recolhido'] .menu-lateral {
+        width: 4.5rem;
+    }
+
+    html[data-menu='recolhido'] .area-principal {
+        padding-left: 4.5rem;
+    }
+
+    html[data-menu='recolhido'] .so-aberto {
+        display: none;
+    }
+
+    html:not([data-menu='recolhido']) .so-recolhido {
+        display: none;
+    }
+
+    html[data-menu='recolhido'] .menu-item {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    /* No menu recolhido o nome do item some da tela (continua para leitores de tela) e aparece como dica. */
+    html[data-menu='recolhido'] .menu-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .so-recolhido {
+        display: none;
     }
 }

@@ -14,11 +14,11 @@
         <p class="text-sm text-gray-500">Olá, <strong class="text-tinta">{{ $primeiroNome }}</strong>. Panorama das suas viagens.</p>
 
         {{-- Semana ou mês --}}
-        <div class="inline-flex rounded-xl border border-borda bg-white p-1 shadow-cartao" role="group" aria-label="Período">
+        <div class="inline-flex rounded-xl border border-borda bg-white p-1" role="group" aria-label="Período">
             <button type="button" wire:click="definirVisao('semana')" aria-pressed="{{ $porMes ? 'false' : 'true' }}"
-                    @class(['min-h-10 rounded-lg px-4 text-sm font-medium transition', 'bg-roxo-600 text-white' => ! $porMes, 'text-gray-600 hover:bg-gray-100' => $porMes])>Semana</button>
+                    @class(['min-h-10 rounded-lg px-4 text-sm font-medium transition', 'bg-aco-600 text-white' => ! $porMes, 'text-gray-600 hover:bg-gray-100' => $porMes])>Semana</button>
             <button type="button" wire:click="definirVisao('mes')" aria-pressed="{{ $porMes ? 'true' : 'false' }}"
-                    @class(['min-h-10 rounded-lg px-4 text-sm font-medium transition', 'bg-roxo-600 text-white' => $porMes, 'text-gray-600 hover:bg-gray-100' => ! $porMes])>Mês</button>
+                    @class(['min-h-10 rounded-lg px-4 text-sm font-medium transition', 'bg-aco-600 text-white' => $porMes, 'text-gray-600 hover:bg-gray-100' => ! $porMes])>Mês</button>
         </div>
     </div>
 
@@ -38,15 +38,15 @@
             :anterior="'irParaSemana(\''.$anterior.'\')'" :proximo="$ehAtual ? null : 'irParaSemana(\''.$proxima.'\')'"
             :atual="$ehAtual ? null : 'irParaSemana(\''.$semanaAtualChave.'\')'" atual-rotulo="Ir para a semana atual" />
 
-        <div class="rounded-2xl bg-marinho-900 p-5 text-white shadow-cartao">
+        <div class="rounded-2xl bg-asfalto-900 p-5 text-white">
             <div class="flex items-start justify-between gap-3">
-                <p class="text-sm text-marinho-200">{{ $aReceber['rotulo'] }}</p>
+                <p class="text-sm text-asfalto-200">{{ $aReceber['rotulo'] }}</p>
                 <x-ui.badge :tipo="$situacaoBadge">{{ $situacaoRotulo }}</x-ui.badge>
             </div>
             <p class="mt-2 text-4xl font-bold tracking-tight">R$ {{ Numero::formatar($resumo->comissao) }}</p>
-            <p class="mt-1 text-sm text-marinho-200">{{ $aReceber['texto'] }}</p>
+            <p class="mt-1 text-sm text-asfalto-200">{{ $aReceber['texto'] }}</p>
             @if (bccomp($resumo->pendenteDePagamento, '0', 2) > 0 && $resumo->situacao !== 'fechado')
-                <p class="mt-3 border-t border-white/10 pt-3 text-sm text-marinho-200">Aguardando pagamento (semanas fechadas): <strong class="text-white">R$ {{ Numero::formatar($resumo->pendenteDePagamento) }}</strong></p>
+                <p class="mt-3 border-t border-white/10 pt-3 text-sm text-asfalto-200">Aguardando pagamento (semanas fechadas): <strong class="text-white">R$ {{ Numero::formatar($resumo->pendenteDePagamento) }}</strong></p>
             @endif
         </div>
 
@@ -59,20 +59,20 @@
             :anterior="'irParaMes(\''.$mesAnterior.'\')'" :proximo="$ehMesAtual ? null : 'irParaMes(\''.$mesProximo.'\')'"
             :atual="$ehMesAtual ? null : 'irParaMes(\''.$mesAtualChave.'\')'" atual-rotulo="Ir para o mês atual" />
 
-        <div class="rounded-2xl bg-marinho-900 p-5 text-white shadow-cartao">
-            <p class="text-sm text-marinho-200">Faturamento do mês</p>
+        <div class="rounded-2xl bg-asfalto-900 p-5 text-white">
+            <p class="text-sm text-asfalto-200">Faturamento do mês</p>
             <p class="mt-2 text-4xl font-bold tracking-tight">R$ {{ Numero::formatar($mesResumo->comissao) }}</p>
             <dl class="mt-4 grid gap-2 border-t border-white/10 pt-3 text-sm sm:grid-cols-3">
-                <div><dt class="text-marinho-200">Recebida</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoRecebida) }}</dd></div>
-                <div><dt class="text-marinho-200">A receber (semanas fechadas)</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoAReceber) }}</dd></div>
-                <div><dt class="text-marinho-200">Em andamento</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoEmAndamento) }}</dd></div>
+                <div><dt class="text-asfalto-200">Recebida</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoRecebida) }}</dd></div>
+                <div><dt class="text-asfalto-200">A receber (semanas fechadas)</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoAReceber) }}</dd></div>
+                <div><dt class="text-asfalto-200">Em andamento</dt><dd class="font-semibold text-white">R$ {{ Numero::formatar($mesResumo->comissaoEmAndamento) }}</dd></div>
             </dl>
         </div>
 
         @include('livewire.portal._consumo', ['dados' => $mesResumo, 'rotuloMedia' => 'Média do mês'])
 
         @if ($mesResumo->semanas !== [])
-            <section class="rounded-2xl border border-borda bg-white shadow-cartao">
+            <section class="painel">
                 <h2 class="px-4 pt-4 text-base font-semibold text-tinta">Por semana</h2>
                 <ul class="mt-2 divide-y divide-borda">
                     @foreach ($mesResumo->semanas as $s)
@@ -83,7 +83,7 @@
                                 <p class="text-xs text-gray-500">{{ $s['qtd'] }} {{ $s['qtd'] === 1 ? 'viagem' : 'viagens' }} · frete R$ {{ Numero::formatar($s['frete']) }}</p>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="font-semibold text-roxo-700">R$ {{ Numero::formatar($s['comissao']) }}</span>
+                                <span class="font-semibold text-aco-700">R$ {{ Numero::formatar($s['comissao']) }}</span>
                                 <x-ui.badge :tipo="$badgeSituacao">{{ $rotuloSituacao }}</x-ui.badge>
                             </div>
                         </li>

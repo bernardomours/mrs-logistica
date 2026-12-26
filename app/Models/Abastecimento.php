@@ -16,7 +16,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Fillable([
     'filial_id', 'veiculo_id', 'motorista_id', 'posto_id', 'data_abastecimento', 'litros', 'preco_litro',
     'valor_total', 'odometro_km', 'km_anterior', 'km_rodados', 'media_km_l', 'tanque_cheio',
-    'combustivel', 'nota_fiscal', 'observacoes',
+    'combustivel', 'nota_fiscal', 'foto_nota', 'observacoes',
 ])]
 class Abastecimento extends Model
 {

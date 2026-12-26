@@ -45,20 +45,15 @@
                                 </td>
                                 <td><x-ui.badge :tipo="$motorista->ativo ? 'sucesso' : 'neutro'">{{ $motorista->ativo ? 'Ativo' : 'Inativo' }}</x-ui.badge></td>
                                 <td class="text-right whitespace-nowrap">
-                                    @can('exportar', [\App\Models\FechamentoSemanal::class, $motorista])
-                                        <button type="button" wire:click="$dispatch('abrir-relatorio-semanal', { motoristaId: {{ $motorista->id }} })" class="btn btn-link">Relatório semanal</button>
-                                    @endcan
-                                    @can('criarAcesso', $motorista)
-                                        <button type="button" wire:click="criarAcesso({{ $motorista->id }})" wire:confirm="Criar o acesso ao portal? O motorista entra com o CPF como login e senha." class="btn btn-link">Criar acesso</button>
-                                    @elseif ($motorista->user_id)
-                                        @can('redefinirSenha', $motorista)
-                                            <button type="button" wire:click="redefinirSenha({{ $motorista->id }})" wire:confirm="Voltar a senha de {{ $motorista->nome }} para o CPF?" class="btn btn-link" title="Tem acesso ao portal">Redefinir senha</button>
-                                        @else
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        @if ($motorista->user_id && ! auth()->user()->can('redefinirSenha', $motorista) && ! auth()->user()->can('criarAcesso', $motorista))
                                             <x-ui.badge tipo="destaque">Com acesso</x-ui.badge>
+                                        @endif
+                                        @can('update', $motorista)
+                                            <a href="{{ route('motoristas.edit', $motorista) }}" wire:navigate class="btn btn-link"><x-ui.icon name="pencil" class="size-4" /> Editar</a>
                                         @endcan
-                                    @endcan
-                                    <x-ui.acoes-linha :editar="route('motoristas.edit', $motorista)" :pode-editar="auth()->user()->can('update', $motorista)"
-                                        :pode-desativar="auth()->user()->can('desativar', $motorista)" :ativo="$motorista->ativo" :id="$motorista->id" :nome="'o motorista '.$motorista->nome" />
+                                        @include('livewire.motoristas._mais-acoes')
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -79,19 +74,11 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <x-ui.badge tipo="destaque">{{ $motorista->filial->codigo }}</x-ui.badge>
                             <x-ui.badge>Comissão {{ \App\Support\Numero::formatar($motorista->comissao_percentual) }}%</x-ui.badge>
-                            <div class="ml-auto flex flex-wrap gap-2">
-                                @can('exportar', [\App\Models\FechamentoSemanal::class, $motorista])
-                                    <button type="button" wire:click="$dispatch('abrir-relatorio-semanal', { motoristaId: {{ $motorista->id }} })" class="btn btn-secundario">Relatório semanal</button>
+                            <div class="ml-auto flex items-center gap-2">
+                                @can('update', $motorista)
+                                    <a href="{{ route('motoristas.edit', $motorista) }}" wire:navigate class="btn btn-secundario">Editar</a>
                                 @endcan
-                                @can('criarAcesso', $motorista)
-                                    <button type="button" wire:click="criarAcesso({{ $motorista->id }})" wire:confirm="Criar o acesso ao portal? O motorista entra com o CPF como login e senha." class="btn btn-secundario">Criar acesso</button>
-                                @elseif ($motorista->user_id)
-                                    @can('redefinirSenha', $motorista)
-                                        <button type="button" wire:click="redefinirSenha({{ $motorista->id }})" wire:confirm="Voltar a senha de {{ $motorista->nome }} para o CPF?" class="btn btn-secundario">Redefinir senha</button>
-                                    @endcan
-                                @endcan
-                                <x-ui.acoes-linha :compacto="true" :editar="route('motoristas.edit', $motorista)" :pode-editar="auth()->user()->can('update', $motorista)"
-                                    :pode-desativar="auth()->user()->can('desativar', $motorista)" :ativo="$motorista->ativo" :id="$motorista->id" :nome="'o motorista '.$motorista->nome" />
+                                @include('livewire.motoristas._mais-acoes')
                             </div>
                         </div>
                     </li>

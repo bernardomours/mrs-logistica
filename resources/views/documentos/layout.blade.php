@@ -9,11 +9,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-fundo text-tinta antialiased">
-    <header class="bg-marinho-900">
+    <header class="bg-asfalto-900">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
             <x-ui.logo altura="h-12" :escuro="true" />
             <a href="{{ auth()->check() ? (auth()->user()->hasRole('motorista') ? route('portal.dados') : route('perfil')) : route('login') }}"
-               class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-marinho-200 hover:text-white">
+               class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-asfalto-200 hover:text-white">
                 <x-ui.icon name="chevron-left" class="size-4" /> Voltar
             </a>
         </div>
@@ -30,8 +30,8 @@
         </article>
 
         <nav class="mt-5 flex flex-wrap gap-x-5 text-sm">
-            <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Termos e condições</a>
-            <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Política de privacidade</a>
+            <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Termos e condições</a>
+            <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Política de privacidade</a>
         </nav>
     </main>
 </body>

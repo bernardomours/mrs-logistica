@@ -27,6 +27,6 @@
     </form>
 
     @unless ($obrigatoria)
-        <p class="mt-4 text-center text-sm"><a href="{{ route('dashboard') }}" wire:navigate class="text-roxo-700 hover:underline">Cancelar</a></p>
+        <p class="mt-4 text-center text-sm"><a href="{{ route('dashboard') }}" wire:navigate class="text-aco-700 hover:underline">Cancelar</a></p>
     @endunless
 </div>

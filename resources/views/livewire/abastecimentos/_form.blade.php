@@ -1,5 +1,7 @@
-﻿{{-- Campos compartilhados entre Create e Edit. Espera $this->form (AbastecimentoForm), $veiculos, $motoristas, $postos, $combustiveis e $previa. --}}
+{{-- Campos compartilhados entre Create e Edit. Espera $this->form (AbastecimentoForm), $veiculos, $motoristas, $postos, $combustiveis e $previa. --}}
 <div class="grid gap-5 sm:grid-cols-2">
+    @include('livewire.abastecimentos._nota', ['fotoAtual' => $this->form->abastecimento?->foto_nota ? route('notas-fiscais.abastecimento', $this->form->abastecimento) : null])
+
     <x-ui.field label="Veículo" name="form.veiculo_id" :required="true">
         <select wire:model.live="form.veiculo_id" @class(['campo', 'campo-erro' => $errors->has('form.veiculo_id')])>
             <option value="">Selecione</option>
@@ -20,15 +22,15 @@
         <input type="date" wire:model="form.data_abastecimento" @class(['campo', 'campo-erro' => $errors->has('form.data_abastecimento')])>
     </x-ui.field>
 
-    <x-ui.field label="Posto" name="form.posto_id">
-        <select wire:model="form.posto_id" @class(['campo', 'campo-erro' => $errors->has('form.posto_id')])>
-            <option value="">Não informado</option>
+    <x-ui.field label="Posto" name="form.posto_id" :hint="$postoNovo ? 'Posto lido da nota: '.$postoNovo['nome'].' (será cadastrado).' : null">
+        <select wire:model.live="form.posto_id" @class(['campo', 'campo-erro' => $errors->has('form.posto_id')])>
+            <option value="">{{ $postoNovo ? 'Novo: '.$postoNovo['nome'] : 'Não informado' }}</option>
             @foreach ($postos as $posto)<option value="{{ $posto->id }}">{{ $posto->nome }}</option>@endforeach
         </select>
     </x-ui.field>
 
     {{-- Hodômetro e consumo --}}
-    <div class="rounded-xl border border-borda bg-roxo-50/50 p-4 sm:col-span-2">
+    <div class="rounded-xl border border-borda bg-aco-50/50 p-4 sm:col-span-2">
         <p class="mb-3 text-sm font-medium text-tinta">Hodômetro e consumo</p>
         <div class="grid gap-4 sm:grid-cols-3">
             @if ($previa['precisa_km_inicial'])
@@ -57,7 +59,7 @@
     </div>
 
     {{-- Litros, preço e valor: informe 2 e o terceiro é calculado --}}
-    <div class="rounded-xl border border-borda bg-roxo-50/50 p-4 sm:col-span-2">
+    <div class="rounded-xl border border-borda bg-aco-50/50 p-4 sm:col-span-2">
         <p class="mb-1 text-sm font-medium text-tinta">Litros, preço e valor</p>
         <p class="mb-3 text-xs text-gray-500">Informe dois deles; o terceiro é calculado ao sair do campo.</p>
         <div class="grid gap-4 sm:grid-cols-3">
@@ -79,16 +81,18 @@
         </select>
     </x-ui.field>
 
-    <x-ui.field label="Nota fiscal" name="form.nota_fiscal">
-        <input type="text" wire:model="form.nota_fiscal" maxlength="50" class="campo">
+    <x-ui.field label="Nota fiscal (número ou chave de acesso)" name="form.nota_fiscal">
+        <input type="text" wire:model="form.nota_fiscal" maxlength="60" inputmode="numeric" class="campo">
     </x-ui.field>
 
     <label class="flex items-start gap-2 text-sm text-tinta sm:col-span-2">
-        <input type="checkbox" wire:model="form.tanque_cheio" class="mt-0.5 size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+        <input type="checkbox" wire:model="form.tanque_cheio" class="mt-0.5 size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
         <span>Tanque cheio
             <span class="block text-xs text-gray-500">A média só é confiável quando o tanque foi completado. Abastecimentos parciais não entram nas médias da semana.</span>
         </span>
     </label>
+
+    @include('livewire.abastecimentos._arla')
 
     <x-ui.field label="Observações" name="form.observacoes" class="sm:col-span-2">
         <textarea wire:model="form.observacoes" rows="3" maxlength="2000" class="campo"></textarea>

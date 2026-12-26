@@ -14,7 +14,7 @@
 <div class="space-y-4">
     <p class="text-sm text-gray-500">Dados do cadastro. Alterações somente pelo escritório.</p>
 
-    <section class="rounded-2xl border border-borda bg-white shadow-cartao">
+    <section class="painel">
         <div class="flex items-start justify-between gap-3 px-4 pt-4">
             <h2 class="text-base font-semibold text-tinta">Meus dados</h2>
             <x-ui.badge :tipo="$dados['ativo'] ? 'sucesso' : 'neutro'">{{ $dados['ativo'] ? 'Cadastro ativo' : 'Inativo' }}</x-ui.badge>
@@ -38,7 +38,7 @@
         </dl>
     </section>
 
-    <section class="rounded-2xl border border-borda bg-white shadow-cartao">
+    <section class="painel">
         <h2 class="px-4 pt-4 text-base font-semibold text-tinta">Filial</h2>
         <dl class="mt-3 grid gap-x-6 gap-y-4 px-4 pb-5 sm:grid-cols-2">
             <div>
@@ -58,7 +58,7 @@
         </dl>
     </section>
 
-    <section class="rounded-2xl border border-borda bg-white shadow-cartao">
+    <section class="painel">
         <h2 class="px-4 pt-4 text-base font-semibold text-tinta">{{ count($veiculos) === 1 ? 'Meu veículo' : 'Meus veículos' }}</h2>
 
         @if ($veiculos === [])
@@ -97,7 +97,7 @@
     </section>
 
     <p class="flex flex-wrap gap-x-5 text-sm">
-        <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Termos e condições</a>
-        <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Política de privacidade</a>
+        <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Termos e condições</a>
+        <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Política de privacidade</a>
     </p>
 </div>

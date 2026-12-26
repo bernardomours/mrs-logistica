@@ -12,7 +12,7 @@
     </x-ui.page-header>
 
     {{-- Contexto: semana --}}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-borda bg-white p-4 shadow-cartao">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 painel p-4">
         <div class="flex items-center gap-2">
             <button type="button" wire:click="irParaSemana('{{ $semanaIso->anterior()->chave() }}')" class="btn btn-secundario" aria-label="Semana anterior">
                 <x-ui.icon name="chevron-left" class="size-4" />
@@ -28,29 +28,29 @@
         <button type="button" wire:click="irParaSemana('{{ \App\Support\SemanaIso::atual()->chave() }}')" class="btn btn-link">Ir para a semana atual</button>
     </div>
 
-    <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Motoristas com movimento</p>
-            <p class="mt-2 text-2xl font-semibold text-tinta">{{ $resumoGeral['movimento'] }}</p>
+    <div class="faixa mb-6 grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="legenda">Motoristas com movimento</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $resumoGeral['movimento'] }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Em andamento</p>
-            <p class="mt-2 text-2xl font-semibold text-amber-700">{{ $resumoGeral['em_andamento'] }}</p>
+        <div>
+            <p class="legenda">Em andamento</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-amber-700">{{ $resumoGeral['em_andamento'] }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Fechadas (a pagar)</p>
-            <p class="mt-2 text-2xl font-semibold text-roxo-700">{{ $resumoGeral['fechadas'] }}</p>
+        <div>
+            <p class="legenda">Fechadas (a pagar)</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">{{ $resumoGeral['fechadas'] }}</p>
             @can('comissoes.ver')
                 <p class="text-xs text-gray-500">R$ {{ \App\Support\Numero::formatar($resumoGeral['a_pagar']) }}</p>
             @endcan
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Pagas</p>
-            <p class="mt-2 text-2xl font-semibold text-emerald-700">{{ $resumoGeral['pagas'] }}</p>
+        <div>
+            <p class="legenda">Pagas</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-emerald-700">{{ $resumoGeral['pagas'] }}</p>
         </div>
     </div>
 
-    <div class="mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-3">
+    <div class="mb-6 grid gap-4 painel p-5 sm:grid-cols-3">
         <x-ui.field label="Motorista" name="busca">
             <input type="search" wire:model.live.debounce.300ms="busca" placeholder="Buscar pelo nome" class="campo">
         </x-ui.field>

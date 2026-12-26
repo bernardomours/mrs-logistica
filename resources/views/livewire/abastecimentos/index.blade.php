@@ -18,37 +18,37 @@
                 </select>
             </x-ui.field>
         </x-slot:filtro>
+        <x-slot:extra>
+            <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
+            <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
+            <x-ui.field label="Veículo" name="veiculo">
+                <select wire:model.live="veiculo" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
+                </select>
+            </x-ui.field>
+            <x-ui.field label="Motorista" name="motorista">
+                <select wire:model.live="motorista" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($motoristas as $m)<option value="{{ $m->id }}">{{ $m->nome }}</option>@endforeach
+                </select>
+            </x-ui.field>
+        </x-slot:extra>
     </x-ui.filtros>
 
-    <div class="-mt-3 mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-2 lg:grid-cols-4">
-        <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
-        <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
-        <x-ui.field label="Veículo" name="veiculo">
-            <select wire:model.live="veiculo" class="campo">
-                <option value="">Todos</option>
-                @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
-            </select>
-        </x-ui.field>
-        <x-ui.field label="Motorista" name="motorista">
-            <select wire:model.live="motorista" class="campo">
-                <option value="">Todos</option>
-                @foreach ($motoristas as $m)<option value="{{ $m->id }}">{{ $m->nome }}</option>@endforeach
-            </select>
-        </x-ui.field>
-    </div>
 
-    <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Abastecimentos</p>
-            <p class="mt-2 text-2xl font-semibold text-tinta">{{ $totais->quantidade }}</p>
+    <div class="faixa mb-6 grid-cols-1 sm:grid-cols-3">
+        <div>
+            <p class="legenda">Abastecimentos</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $totais->quantidade }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Litros</p>
-            <p class="mt-2 text-2xl font-semibold text-tinta">{{ \App\Support\Numero::formatar($totais->litros, 3) }} L</p>
+        <div>
+            <p class="legenda">Litros</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ \App\Support\Numero::formatar($totais->litros, 3) }} L</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Valor gasto</p>
-            <p class="mt-2 text-2xl font-semibold text-roxo-700">R$ {{ \App\Support\Numero::formatar($totais->valor) }}</p>
+        <div>
+            <p class="legenda">Valor gasto</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">R$ {{ \App\Support\Numero::formatar($totais->valor) }}</p>
         </div>
     </div>
 
@@ -77,7 +77,7 @@
                                     <p class="font-medium text-tinta">{{ $a->data_abastecimento->format('d/m/Y') }}</p>
                                     <p class="text-xs text-gray-500">Sem. {{ $a->semana()->semana }}</p>
                                 </td>
-                                <td class="text-gray-600"><span class="font-medium text-tinta">{{ $a->veiculo->placa_formatada }}</span><span class="block text-xs">{{ $a->motorista->nome }}</span></td>
+                                <td class="text-gray-600"><x-ui.placa :valor="$a->veiculo->placa_formatada" /><span class="mt-1 block text-xs">{{ $a->motorista->nome }}</span></td>
                                 <td class="text-gray-600">{{ $a->posto?->nome ?? '—' }}</td>
                                 <td class="text-right whitespace-nowrap">{{ \App\Support\Numero::formatar($a->litros, 3) }} L<span class="block text-xs text-gray-500">R$ {{ \App\Support\Numero::formatar($a->preco_litro, 3) }}/L</span></td>
                                 <td class="text-right font-medium whitespace-nowrap">R$ {{ \App\Support\Numero::formatar($a->valor_total) }}</td>
@@ -95,6 +95,9 @@
                                     @unless ($a->tanque_cheio)<span class="block text-xs text-gray-400">tanque parcial</span>@endunless
                                 </td>
                                 <td class="text-right whitespace-nowrap">
+                                    @if ($a->foto_nota)
+                                        <a href="{{ route('notas-fiscais.abastecimento', $a) }}" target="_blank" rel="noopener" class="btn btn-link"><x-ui.icon name="eye" class="size-4" /> Ver NF</a>
+                                    @endif
                                     @can('update', $a)
                                         <a href="{{ route('abastecimentos.edit', $a) }}" wire:navigate class="btn btn-link"><x-ui.icon name="pencil" class="size-4" /> Editar</a>
                                     @endcan
@@ -113,7 +116,7 @@
                     <li wire:key="abastecimento-card-{{ $a->id }}" class="space-y-3 p-4">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="font-medium text-tinta">{{ $a->veiculo->placa_formatada }} · {{ $a->data_abastecimento->format('d/m/Y') }}</p>
+                                <p class="flex flex-wrap items-center gap-2 font-semibold text-tinta"><x-ui.placa :valor="$a->veiculo->placa_formatada" /> {{ $a->data_abastecimento->format('d/m/Y') }}</p>
                                 <p class="text-sm text-gray-500">{{ $a->motorista->nome }}{{ $a->posto ? ' · '.$a->posto->nome : '' }}</p>
                             </div>
                             <span class="text-base font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($a->valor_total) }}</span>
@@ -123,7 +126,8 @@
                             @if ($a->km_rodados !== null)<x-ui.badge>{{ \App\Support\Numero::formatar($a->km_rodados, 1) }} km</x-ui.badge>@endif
                             @if ($a->media_km_l !== null)<x-ui.badge tipo="destaque">{{ \App\Support\Numero::formatar($a->media_km_l, 2) }} km/l</x-ui.badge>@endif
                             @foreach ($a->alertas() as $alerta)<x-ui.badge tipo="aviso">{{ $alerta }}</x-ui.badge>@endforeach
-                            <div class="ml-auto flex gap-2">
+                            <div class="ml-auto flex flex-wrap gap-2">
+                                @if ($a->foto_nota)<a href="{{ route('notas-fiscais.abastecimento', $a) }}" target="_blank" rel="noopener" class="btn btn-secundario">Ver NF</a>@endif
                                 @can('update', $a)<a href="{{ route('abastecimentos.edit', $a) }}" wire:navigate class="btn btn-secundario">Editar</a>@endcan
                                 @can('delete', $a)<button type="button" wire:click="excluir({{ $a->id }})" wire:confirm="Excluir este abastecimento?" class="btn btn-perigo">Excluir</button>@endcan
                             </div>

@@ -16,8 +16,8 @@
     </ul>
 
     <div class="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-600">
-        <span class="inline-flex items-center gap-2"><span class="grid size-5 place-items-center bg-roxo-600 text-white"><x-ui.icon name="check" class="size-3.5" /></span> Permitido</span>
-        <span class="inline-flex items-center gap-2"><span class="grid size-5 place-items-center border border-roxo-600 text-roxo-700"><x-ui.icon name="check" class="size-3.5" /></span> Filial com "Visualizar e editar"</span>
+        <span class="inline-flex items-center gap-2"><span class="grid size-5 place-items-center bg-aco-600 text-white"><x-ui.icon name="check" class="size-3.5" /></span> Permitido</span>
+        <span class="inline-flex items-center gap-2"><span class="grid size-5 place-items-center border border-aco-600 text-aco-700"><x-ui.icon name="check" class="size-3.5" /></span> Filial com "Visualizar e editar"</span>
         <span class="inline-flex items-center gap-2"><span class="grid size-5 place-items-center text-gray-300">—</span> Sem acesso</span>
     </div>
 

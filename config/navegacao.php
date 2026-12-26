@@ -18,6 +18,7 @@ return [
             'itens' => [
                 ['rotulo' => 'Viagens', 'icone' => 'route', 'rota' => 'viagens.index', 'permissao' => 'viagens.ver'],
                 ['rotulo' => 'Abastecimentos', 'icone' => 'fuel', 'rota' => 'abastecimentos.index', 'permissao' => 'abastecimentos.ver'],
+                ['rotulo' => 'ARLA 32', 'icone' => 'droplet', 'rota' => 'arla.index', 'permissao' => 'abastecimentos.ver'],
                 ['rotulo' => 'Manutenções', 'icone' => 'wrench', 'rota' => 'manutencoes.index', 'permissao' => 'manutencoes.ver'],
                 ['rotulo' => 'Fechamento semanal', 'icone' => 'clipboard', 'rota' => 'fechamentos.index', 'permissao' => 'fechamentos.ver'],
             ],
@@ -60,6 +61,7 @@ return [
         'tarifas' => 'Tarifas de rota',
         'viagens' => 'Viagens',
         'abastecimentos' => 'Abastecimentos',
+        'arla' => 'ARLA 32',
         'manutencoes' => 'Manutenções',
         'fechamentos' => 'Fechamento semanal',
         'relatorios' => 'Relatórios',

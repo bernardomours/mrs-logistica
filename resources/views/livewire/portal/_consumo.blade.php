@@ -1,5 +1,5 @@
 {{-- Km e média lado a lado; abastecido, maior, embaixo, no mesmo bloco. --}}
-<div class="rounded-2xl border border-borda bg-white p-3 shadow-cartao">
+<div class="painel p-3">
     <div class="grid grid-cols-2 gap-3">
         <div class="rounded-xl bg-fundo p-4 text-center">
             <p class="text-xs font-medium text-gray-500">Km rodados</p>

@@ -31,7 +31,7 @@
                     <tbody>
                         @foreach ($veiculos as $veiculo)
                             <tr wire:key="veiculo-{{ $veiculo->id }}">
-                                <td class="font-medium whitespace-nowrap text-tinta"><a href="{{ route('veiculos.show', $veiculo) }}" wire:navigate class="hover:text-roxo-700 hover:underline" title="Abrir a ficha do veículo">{{ $veiculo->placa_formatada }}</a></td>
+                                <td class="whitespace-nowrap"><a href="{{ route('veiculos.show', $veiculo) }}" wire:navigate class="inline-block rounded-xs hover:opacity-80" title="Abrir a ficha do veículo"><x-ui.placa :valor="$veiculo->placa_formatada" /></a></td>
                                 <td class="text-gray-600">{{ $veiculo->tipo->rotulo() }}</td>
                                 <td class="text-gray-600">{{ collect([$veiculo->marca, $veiculo->modelo])->filter()->implode(' ') ?: '—' }}</td>
                                 <td><x-ui.badge tipo="destaque">{{ $veiculo->filial->codigo }}</x-ui.badge></td>
@@ -52,7 +52,7 @@
                     <li wire:key="veiculo-card-{{ $veiculo->id }}" class="space-y-3 p-4">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="font-medium text-tinta"><a href="{{ route('veiculos.show', $veiculo) }}" wire:navigate>{{ $veiculo->placa_formatada }}</a></p>
+                                <p><a href="{{ route('veiculos.show', $veiculo) }}" wire:navigate class="inline-block"><x-ui.placa :valor="$veiculo->placa_formatada" /></a></p>
                                 <p class="text-sm text-gray-500">{{ $veiculo->tipo->rotulo() }}{{ $veiculo->marca ? ' · '.$veiculo->marca : '' }}</p>
                             </div>
                             <x-ui.badge :tipo="$veiculo->ativo ? 'sucesso' : 'neutro'">{{ $veiculo->ativo ? 'Ativo' : 'Inativo' }}</x-ui.badge>

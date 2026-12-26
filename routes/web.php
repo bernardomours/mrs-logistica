@@ -5,6 +5,7 @@ use App\Http\Controllers\ExportarFechamentoPdfController;
 use App\Http\Controllers\ExportarFechamentosDaSemanaPdfController;
 use App\Http\Controllers\ExportarRelatorioController;
 use App\Http\Controllers\ModeloTarifasController;
+use App\Http\Controllers\VerNotaFiscalController;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
 use App\Livewire\Fechamentos;
@@ -53,6 +54,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/viagens/registrar', Portal\RegistrarViagem::class)->name('portal.viagens.registrar');
             Route::get('/viagens/{viagem}/editar', Portal\RegistrarViagem::class)->whereNumber('viagem')->name('portal.viagens.editar');
             Route::get('/abastecimentos', Portal\Abastecimentos::class)->name('portal.abastecimentos');
+            Route::get('/abastecimentos/registrar', Portal\RegistrarAbastecimento::class)->name('portal.abastecimentos.registrar');
             Route::get('/dados-pessoais', Portal\DadosPessoais::class)->name('portal.dados');
         });
 
@@ -65,6 +67,7 @@ Route::middleware('auth')->group(function () {
             'postos' => 'posto',
             'viagens' => 'viagem',
             'abastecimentos' => 'abastecimento',
+            'arla' => 'compraArla',
             'manutencoes' => 'manutencao',
             'tarifas' => 'tarifa',
             'usuarios' => 'usuario',
@@ -104,6 +107,10 @@ Route::middleware('auth')->group(function () {
             Route::get("/{$modulo}/criar", "{$namespace}\\Create")->name("{$modulo}.create");
             Route::get("/{$modulo}/{{$parametro}}/editar", "{$namespace}\\Edit")->name("{$modulo}.edit");
         }
+
+        // Foto da nota fiscal guardada no lançamento ("Ver NF"): escritório com acesso ao registro ou o próprio motorista
+        Route::get('/notas-fiscais/abastecimento/{id}', [VerNotaFiscalController::class, 'abastecimento'])->whereNumber('id')->name('notas-fiscais.abastecimento');
+        Route::get('/notas-fiscais/arla/{id}', [VerNotaFiscalController::class, 'arla'])->whereNumber('id')->name('notas-fiscais.arla');
 
         // Ficha do veículo (linha do tempo e alertas de preventiva)
         Route::get('/veiculos/{veiculo}', Veiculos\Show::class)->whereNumber('veiculo')->name('veiculos.show');

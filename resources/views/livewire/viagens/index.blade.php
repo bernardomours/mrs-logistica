@@ -32,41 +32,31 @@
                 </select>
             </x-ui.field>
         </x-slot:filtro>
+        <x-slot:extra>
+            <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
+            <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
+            <x-ui.field label="Motorista" name="motorista">
+                <select wire:model.live="motorista" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($motoristas as $m)<option value="{{ $m->id }}">{{ $m->nome }}</option>@endforeach
+                </select>
+            </x-ui.field>
+            <x-ui.field label="Veículo" name="veiculo">
+                <select wire:model.live="veiculo" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
+                </select>
+            </x-ui.field>
+        </x-slot:extra>
     </x-ui.filtros>
 
-    <div class="-mt-3 mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-2 lg:grid-cols-4">
-        <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
-        <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
-        <x-ui.field label="Motorista" name="motorista">
-            <select wire:model.live="motorista" class="campo">
-                <option value="">Todos</option>
-                @foreach ($motoristas as $m)<option value="{{ $m->id }}">{{ $m->nome }}</option>@endforeach
-            </select>
-        </x-ui.field>
-        <x-ui.field label="Veículo" name="veiculo">
-            <select wire:model.live="veiculo" class="campo">
-                <option value="">Todos</option>
-                @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
-            </select>
-        </x-ui.field>
-    </div>
-
-    <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Viagens concluídas</p>
-            <p class="mt-2 text-2xl font-semibold text-tinta">{{ $totais->quantidade }}</p>
-        </div>
+    <div class="faixa mb-5 grid-cols-1 sm:grid-cols-3">
+        <x-ui.kpi rotulo="Viagens concluídas" :valor="$totais->quantidade" />
         @can('viagens.ver_valores')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Frete (faturamento)</p>
-                <p class="mt-2 text-2xl font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($totais->frete) }}</p>
-            </div>
+            <x-ui.kpi rotulo="Frete (faturamento)" :valor="'R$ '.\App\Support\Numero::formatar($totais->frete)" />
         @endcan
         @can('comissoes.ver')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Comissão dos motoristas</p>
-                <p class="mt-2 text-2xl font-semibold text-roxo-700">R$ {{ \App\Support\Numero::formatar($totais->comissao) }}</p>
-            </div>
+            <x-ui.kpi rotulo="Comissão dos motoristas" :valor="'R$ '.\App\Support\Numero::formatar($totais->comissao)" tom="aco" />
         @endcan
     </div>
 
@@ -96,8 +86,8 @@
                                     <p class="font-medium text-tinta">{{ $viagem->data_viagem->format('d/m/Y') }}</p>
                                     <p class="text-xs text-gray-500">Sem. {{ $viagem->semana()->semana }}</p>
                                 </td>
-                                <td class="text-tinta">{{ $viagem->origem->nome }} <span class="text-gray-400">→</span> {{ $viagem->destino->nome }}</td>
-                                <td class="text-gray-600">{{ $viagem->motorista->nome }}<span class="block text-xs text-gray-500">{{ $viagem->veiculo->placa_formatada }}</span></td>
+                                <td class="min-w-44 text-tinta"><x-ui.rota :origem="$viagem->origem->nome" :destino="$viagem->destino->nome" /></td>
+                                <td class="text-gray-600"><span class="block">{{ $viagem->motorista->nome }}</span><x-ui.placa :valor="$viagem->veiculo->placa_formatada" class="mt-1" /></td>
                                 @can('viagens.ver_valores')
                                     <td class="text-right whitespace-nowrap">
                                         @if ($viagem->status === \App\Enums\ViagemStatus::Pendente && bccomp((string) $viagem->valor_frete, '0', 2) <= 0)
@@ -144,9 +134,9 @@
                     <li wire:key="viagem-card-{{ $viagem->id }}" @class(['space-y-3 p-4', 'opacity-60' => $viagem->estaCancelada()])>
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="font-medium text-tinta">{{ $viagem->origem->nome }} <span class="text-gray-400">→</span> {{ $viagem->destino->nome }}</p>
+                                <p class="font-semibold text-tinta"><x-ui.rota :origem="$viagem->origem->nome" :destino="$viagem->destino->nome" /></p>
                                 <p class="text-sm text-gray-500">{{ $viagem->data_viagem->format('d/m/Y') }} · Sem. {{ $viagem->semana()->semana }}</p>
-                                <p class="text-sm text-gray-500">{{ $viagem->motorista->nome }} · {{ $viagem->veiculo->placa_formatada }}</p>
+                                <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">{{ $viagem->motorista->nome }} <x-ui.placa :valor="$viagem->veiculo->placa_formatada" /></p>
                             </div>
                             <x-ui.badge :tipo="$viagem->status->tipoDeBadge()">{{ $viagem->status->rotulo() }}</x-ui.badge>
                         </div>

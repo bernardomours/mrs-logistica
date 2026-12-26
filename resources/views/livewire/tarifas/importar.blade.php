@@ -15,10 +15,10 @@
             <li>Rota sem tarifa vigente é <strong>criada</strong>; se o valor mudou, a tarifa antiga é encerrada na véspera e uma <strong>nova</strong> começa na data de vigência (o histórico fica guardado); se o valor é o mesmo, <strong>nada muda</strong> — pode reenviar o mesmo arquivo com segurança.</li>
             <li>Origens e destinos que ainda não existem são <strong>cadastrados automaticamente</strong>.</li>
         </ul>
-        <p class="mt-2"><a href="{{ route('tarifas.modelo') }}" class="font-medium text-roxo-700 underline">Baixar planilha-modelo</a></p>
+        <p class="mt-2"><a href="{{ route('tarifas.modelo') }}" class="font-medium text-aco-700 underline">Baixar planilha-modelo</a></p>
     </x-ui.alert>
 
-    @php($campoDeArquivo = 'block w-full rounded-lg border border-borda bg-white text-sm file:mr-4 file:border-0 file:bg-roxo-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-roxo-700 hover:file:bg-roxo-100 disabled:opacity-60')
+    @php($campoDeArquivo = 'block w-full rounded-lg border border-borda bg-white text-sm file:mr-4 file:border-0 file:bg-aco-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-aco-700 hover:file:bg-aco-100 disabled:opacity-60')
 
     <x-ui.card title="1. Envie a tabela" description="Uma planilha ou, se não tiver a planilha na hora, uma foto da tabela.">
         <div class="grid gap-5 sm:grid-cols-2">
@@ -41,7 +41,7 @@
             </x-ui.field>
 
             <label class="flex items-start gap-2 text-sm text-tinta sm:col-span-2">
-                <input type="checkbox" wire:model.live="encerrar_ausentes" class="mt-0.5 size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+                <input type="checkbox" wire:model.live="encerrar_ausentes" class="mt-0.5 size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
                 <span>Encerrar as tarifas vigentes que <strong>não estão</strong> na planilha
                     <span class="block text-xs text-gray-500">Use quando a planilha é a lista completa e atual. Elas deixam de valer na véspera da data acima; nada é apagado.</span>
                 </span>
@@ -51,7 +51,7 @@
         @php($lerAFoto = $foto && ! $planilhaDaFoto)
 
         @if ($lendo)
-            <div wire:poll.3s="verificarLeitura" role="status" class="mt-6 rounded-xl border border-borda bg-roxo-50 p-4 text-sm text-roxo-700">
+            <div wire:poll.3s="verificarLeitura" role="status" class="mt-6 rounded-xl border border-borda bg-aco-50 p-4 text-sm text-aco-700">
                 <p class="font-medium">Lendo a foto…</p>
                 <p class="mt-1 text-xs">Pode levar alguns minutos. Deixe esta página aberta: o resultado aparece sozinho.</p>
             </div>
@@ -103,15 +103,15 @@
         <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
             @foreach ([
                 ['Novas', $r['criar'], 'text-emerald-700'],
-                ['Atualizadas', $r['atualizar'], 'text-roxo-700'],
+                ['Atualizadas', $r['atualizar'], 'text-aco-700'],
                 ['Sem alteração', $r['sem_alteracao'], 'text-gray-600'],
                 ['Com erro', $r['erro'], $r['erro'] ? 'text-red-700' : 'text-gray-400'],
                 ['Locais novos', $r['locais_novos'], 'text-gray-600'],
                 ['A encerrar', $r['a_encerrar'], $r['a_encerrar'] ? 'text-amber-700' : 'text-gray-400'],
             ] as [$rotulo, $valor, $cor])
-                <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                    <p class="text-xs font-medium text-gray-500">{{ $rotulo }}</p>
-                    <p class="mt-2 text-2xl font-semibold {{ $cor }}">{{ $valor }}</p>
+                <div>
+                    <p class="legenda">{{ $rotulo }}</p>
+                    <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold {{ $cor }}">{{ $valor }}</p>
                 </div>
             @endforeach
         </div>

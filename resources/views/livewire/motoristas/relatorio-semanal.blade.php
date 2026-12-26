@@ -1,6 +1,6 @@
 <div>
     @if ($aberto && $motorista)
-        <div class="fixed inset-0 z-50 flex items-end justify-center bg-marinho-950/60 p-0 sm:items-center sm:p-4"
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-asfalto-950/60 p-0 sm:items-center sm:p-4"
              x-data x-on:keydown.escape.window="$wire.fechar()" role="dialog" aria-modal="true" aria-labelledby="titulo-relatorio-semanal">
             <div class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:max-w-md sm:rounded-2xl" x-on:click.outside="$wire.fechar()">
                 <div class="flex items-start justify-between gap-3 border-b border-borda px-5 py-4 sm:px-6">

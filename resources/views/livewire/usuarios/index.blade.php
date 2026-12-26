@@ -53,7 +53,7 @@
                     </thead>
                     <tbody>
                         @foreach ($painel as $linha)
-                            <tr wire:key="painel-{{ $linha['filial']->id }}" @class(['bg-roxo-50/60' => $filial === (string) $linha['filial']->id])>
+                            <tr wire:key="painel-{{ $linha['filial']->id }}" @class(['bg-aco-50/60' => $filial === (string) $linha['filial']->id])>
                                 <td>
                                     <p class="font-semibold text-tinta">{{ $linha['filial']->nome }}</p>
                                     <p class="text-xs text-gray-500">{{ $linha['filial']->codigo }}@unless ($linha['filial']->ativo) (inativa)@endunless</p>
@@ -85,7 +85,7 @@
 
                 <ul class="divide-y divide-borda lg:hidden">
                     @foreach ($painel as $linha)
-                        <li wire:key="painel-m-{{ $linha['filial']->id }}" @class(['space-y-3 p-4', 'bg-roxo-50/60' => $filial === (string) $linha['filial']->id])>
+                        <li wire:key="painel-m-{{ $linha['filial']->id }}" @class(['space-y-3 p-4', 'bg-aco-50/60' => $filial === (string) $linha['filial']->id])>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="truncate font-semibold text-tinta">{{ $linha['filial']->nome }}</p>

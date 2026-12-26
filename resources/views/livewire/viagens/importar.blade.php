@@ -17,7 +17,7 @@
     <x-ui.card title="1. Contratos">
         <x-ui.field label="Arquivos PDF" name="arquivos" hint="Até 100 arquivos de até 5 MB cada.">
             <input type="file" wire:model="arquivos" wire:key="arquivos-{{ $versaoDoCampo }}" accept=".pdf,application/pdf" multiple
-                   class="block w-full border border-borda bg-white text-sm file:mr-4 file:min-h-11 file:border-0 file:bg-roxo-50 file:px-4 file:text-sm file:font-medium file:text-roxo-700 hover:file:bg-roxo-100">
+                   class="block w-full border border-borda bg-white text-sm file:mr-4 file:min-h-11 file:border-0 file:bg-aco-50 file:px-4 file:text-sm file:font-medium file:text-aco-700 hover:file:bg-aco-100">
             <div wire:loading wire:target="arquivos" class="mt-1 text-xs text-gray-500">Enviando arquivos…</div>
         </x-ui.field>
         @error('arquivos.*')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
@@ -49,7 +49,7 @@
         <div class="mt-6 grid grid-cols-2 gap-px border border-borda bg-borda lg:grid-cols-5">
             @foreach ([
                 ['Viagens novas', $r['nova'], 'text-emerald-700'],
-                ['Atualizar existentes', $r['atualizar'], 'text-roxo-700'],
+                ['Atualizar existentes', $r['atualizar'], 'text-aco-700'],
                 ['Já importados', $r['ja_importado'], 'text-gray-600'],
                 ['Repetidos', $r['repetido'], 'text-gray-600'],
                 ['Com erro', $r['erro'], $r['erro'] ? 'text-red-700' : 'text-gray-400'],
@@ -71,7 +71,7 @@
                             <div class="flex items-start gap-3">
                                 @if ($importavel)
                                     <input type="checkbox" wire:model.live="escolhas.{{ $chave }}.incluir" aria-label="Incluir contrato {{ $linha['codigo'] }}"
-                                           class="mt-1 size-5 border-borda text-roxo-600 focus:ring-roxo-200">
+                                           class="mt-1 size-5 border-borda text-aco-600 focus:ring-aco-200">
                                 @endif
                                 <div class="min-w-0">
                                     <p class="font-medium text-tinta">{{ $linha['motorista'] ?? $linha['motorista_contrato'] ?? $linha['arquivo'] }}</p>

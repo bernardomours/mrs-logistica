@@ -1,5 +1,5 @@
 <div>
-    <h1 class="text-xl font-bold text-tinta">Entrar</h1>
+    <h1 class="text-2xl font-semibold tracking-[0.02em] text-tinta">Entrar</h1>
     <p class="mt-1 text-sm text-gray-500">Administrativo: E-mail | Motorista: CPF</p>
 
     <form wire:submit="entrar" class="mt-6 space-y-4" novalidate>
@@ -13,7 +13,7 @@
         </x-ui.field>
 
         <label class="flex items-center gap-2 text-sm text-gray-600">
-            <input type="checkbox" wire:model="lembrar" class="size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+            <input type="checkbox" wire:model="lembrar" class="size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
             Manter conectado
         </label>
 

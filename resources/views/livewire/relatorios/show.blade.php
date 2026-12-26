@@ -15,7 +15,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <div class="mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+    <div class="mb-6 grid gap-4 painel p-5 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
         <x-ui.field label="Período" name="periodo">
             <select wire:model.live="periodo" class="campo">
                 @foreach ($atalhos as $chave => $rotulo)<option value="{{ $chave }}">{{ $rotulo }}</option>@endforeach
@@ -32,12 +32,12 @@
     @if ($cartoes)
         @php
             $cores = ['receita' => 'text-emerald-700', 'despesa' => 'text-red-700', 'neutro' => 'text-tinta'];
-            $barras = ['receita' => 'bg-emerald-500', 'despesa' => 'bg-red-500', 'neutro' => 'bg-roxo-500'];
+            $barras = ['receita' => 'bg-emerald-500', 'despesa' => 'bg-red-500', 'neutro' => 'bg-aco-500'];
         @endphp
 
         <div class="mb-4 grid gap-3 sm:grid-cols-2" wire:loading.class="opacity-70" wire:target="periodo,de,ate">
             @foreach ($cartoes['principais'] as $cartao)
-                <div wire:key="cartao-principal-{{ $loop->index }}" class="relative overflow-hidden rounded-2xl border border-borda bg-white p-5 shadow-cartao">
+                <div wire:key="cartao-principal-{{ $loop->index }}" class="relative overflow-hidden painel p-5">
                     <span class="absolute inset-y-0 left-0 w-1.5 {{ $barras[$cartao['tom']] ?? $barras['neutro'] }}" aria-hidden="true"></span>
                     <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ $cartao['rotulo'] }}</p>
                     <p class="mt-2 text-3xl font-semibold {{ $cores[$cartao['tom']] ?? $cores['neutro'] }}">R$ {{ \App\Support\Numero::formatar($cartao['valor']) }}</p>
@@ -46,9 +46,9 @@
             @endforeach
         </div>
 
-        <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" wire:loading.class="opacity-70" wire:target="periodo,de,ate">
+        <div @class(["mb-6 grid grid-cols-2 gap-3", "lg:grid-cols-4" => count($cartoes["detalhes"]) <= 4, "sm:grid-cols-3 lg:grid-cols-5" => count($cartoes["detalhes"]) > 4]) wire:loading.class="opacity-70" wire:target="periodo,de,ate">
             @foreach ($cartoes['detalhes'] as $cartao)
-                <div wire:key="cartao-detalhe-{{ $loop->index }}" class="rounded-xl border border-borda bg-white p-4 shadow-cartao">
+                <div wire:key="cartao-detalhe-{{ $loop->index }}" class="rounded-xl border border-borda bg-white p-4">
                     <p class="text-xs font-medium text-gray-500">{{ $cartao['rotulo'] }}</p>
                     <p class="mt-1.5 text-lg font-semibold {{ $cores[$cartao['tom']] ?? $cores['neutro'] }}">R$ {{ \App\Support\Numero::formatar($cartao['valor']) }}</p>
                     @isset($cartao['detalhe'])<p class="mt-0.5 text-xs text-gray-400">{{ $cartao['detalhe'] }}</p>@endisset
@@ -136,7 +136,7 @@
                     </tbody>
                     @if ($totais)
                         <tfoot>
-                            <tr class="bg-roxo-50/60 font-semibold text-tinta">
+                            <tr class="bg-aco-50/60 font-semibold text-tinta">
                                 @foreach ($colunas as $coluna)
                                     <td @class(['text-right whitespace-nowrap' => Tabela::ehNumero($coluna['tipo'])])>
                                         @if ($loop->first)TOTAL @else {{ $totais[$coluna['chave']] !== null ? Tabela::formatar($coluna['tipo'], $totais[$coluna['chave']]) : '' }} @endif

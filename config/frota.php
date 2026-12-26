@@ -33,7 +33,7 @@ return [
         'CROSS DOCKING' => 'FORTALEZA',
     ],
 
-    // Combustíveis aceitos.
+    // Combustíveis aceitos. O ARLA 32 não é combustível: tem lançamento próprio (compras de ARLA), fora da média km/l.
     'combustiveis' => [
         'diesel' => 'Diesel',
         'diesel_s10' => 'Diesel S10',
@@ -41,6 +41,8 @@ return [
         'gasolina' => 'Gasolina',
         'etanol' => 'Etanol',
         'gnv' => 'GNV',
-        'arla' => 'Arla 32',
     ],
+
+    // ARLA 32 vendido em galão ("UN"): litros por unidade, usado quando a nota não diz o tamanho.
+    'arla_litros_por_unidade' => 20,
 ];

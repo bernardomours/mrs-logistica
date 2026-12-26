@@ -6,27 +6,31 @@
         :anterior="'irParaSemana(\''.$anterior.'\')'" :proximo="$ehAtual ? null : 'irParaSemana(\''.$proxima.'\')'"
         :atual="$ehAtual ? null : 'irParaSemana(\''.$semanaAtualChave.'\')'" atual-rotulo="Ir para a semana atual" />
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Abastecido</p>
-            <p class="mt-1 text-xl font-semibold text-tinta">R$ {{ Numero::formatar($resumo->abastecimento) }}</p>
-            <p class="text-xs text-gray-500">{{ count($resumo->abastecimentos) }} {{ count($resumo->abastecimentos) === 1 ? 'abastecimento' : 'abastecimentos' }}</p>
+    <a href="{{ route('portal.abastecimentos.registrar') }}" wire:navigate class="btn btn-primario min-h-11 w-full sm:w-auto">
+        <x-ui.icon name="plus" class="size-4" /> Registrar abastecimento
+    </a>
+
+    <div class="faixa grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="legenda">Abastecido</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ Numero::formatar($resumo->abastecimento) }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ count($resumo->abastecimentos) }} {{ count($resumo->abastecimentos) === 1 ? 'abastecimento' : 'abastecimentos' }}</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Litros</p>
-            <p class="mt-1 text-xl font-semibold text-tinta">{{ Numero::formatar($resumo->litros, 1) }} L</p>
+        <div>
+            <p class="legenda">Litros</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ Numero::formatar($resumo->litros, 1) }} L</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Km rodados</p>
-            <p class="mt-1 text-xl font-semibold text-tinta">{{ Numero::formatar($resumo->km, 0) }} km</p>
+        <div>
+            <p class="legenda">Km rodados</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ Numero::formatar($resumo->km, 0) }} km</p>
         </div>
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Média da semana</p>
-            <p class="mt-1 text-xl font-semibold text-tinta">{{ $resumo->mediaSimples !== null ? Numero::formatar($resumo->mediaSimples, 2).' km/l' : '—' }}</p>
+        <div>
+            <p class="legenda">Média da semana</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $resumo->mediaSimples !== null ? Numero::formatar($resumo->mediaSimples, 2).' km/l' : '—' }}</p>
         </div>
     </div>
 
-    <section class="rounded-2xl border border-borda bg-white shadow-cartao">
+    <section class="painel">
         <h2 class="px-4 pt-4 text-base font-semibold text-tinta">Abastecimentos da semana</h2>
 
         @if ($resumo->abastecimentos === [])
@@ -52,7 +56,7 @@
                         @foreach ($resumo->abastecimentos as $i => $a)
                             <tr wire:key="tabela-abastecimento-{{ $resumo->semana->chave() }}-{{ $i }}">
                                 <td class="whitespace-nowrap">{{ $a['data']->format('d/m/Y') }}</td>
-                                <td>{{ $a['posto'] ?? '—' }}</td>
+                                <td>{{ $a['posto'] ?? '—' }}@if ($a['nota'])<a href="{{ $a['nota'] }}" target="_blank" rel="noopener" class="btn btn-link ml-1">Ver NF</a>@endif</td>
                                 <td class="text-right whitespace-nowrap">{{ Numero::formatar($a['litros'], 3) }}</td>
                                 <td class="text-right whitespace-nowrap">R$ {{ Numero::formatar($a['preco'], 3) }}</td>
                                 <td class="text-right font-medium whitespace-nowrap text-tinta">R$ {{ Numero::formatar($a['valor']) }}</td>
@@ -64,7 +68,7 @@
                         @endforeach
                     </tbody>
                     <tfoot>
-                        <tr class="bg-roxo-50/60 font-semibold text-tinta">
+                        <tr class="bg-aco-50/60 font-semibold text-tinta">
                             <td colspan="2">TOTAL</td>
                             <td class="text-right whitespace-nowrap">{{ Numero::formatar($resumo->litros, 3) }}</td>
                             <td></td>
@@ -93,11 +97,12 @@
                             @if ($a['media'] !== null) · {{ Numero::formatar($a['media'], 2) }} km/l @endif
                             @unless ($a['tanque_cheio']) · parcial @endunless
                         </p>
+                        @if ($a['nota'])<a href="{{ $a['nota'] }}" target="_blank" rel="noopener" class="btn btn-link -ml-2.5">Ver NF</a>@endif
                     </li>
                 @endforeach
             </ul>
         @endif
     </section>
 
-    <p class="px-1 text-center text-xs text-gray-400">Somente consulta. Para corrigir um lançamento, fale com o escritório.</p>
+    <p class="px-1 text-center text-xs text-gray-400">Para corrigir um abastecimento já lançado, fale com o escritório.</p>
 </div>

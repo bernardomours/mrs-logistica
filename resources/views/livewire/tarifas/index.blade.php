@@ -48,7 +48,7 @@
                     <tbody>
                         @foreach ($tarifas as $tarifa)
                             <tr wire:key="tarifa-{{ $tarifa->id }}">
-                                <td class="font-medium text-tinta">{{ $tarifa->origem->nome }} <span class="text-gray-400">→</span> {{ $tarifa->destino->nome }}</td>
+                                <td class="font-medium text-tinta"><x-ui.rota :origem="$tarifa->origem->nome" :destino="$tarifa->destino->nome" /></td>
                                 <td class="text-right font-medium whitespace-nowrap">R$ {{ \App\Support\Numero::formatar($tarifa->valor_frete) }}</td>
                                 <td class="whitespace-nowrap">
                                     <x-ui.badge :tipo="$tarifa->estaVigente() ? 'sucesso' : 'neutro'">
@@ -74,7 +74,7 @@
             <ul class="divide-y divide-borda md:hidden">
                 @foreach ($tarifas as $tarifa)
                     <li wire:key="tarifa-card-{{ $tarifa->id }}" class="space-y-3 p-4">
-                        <p class="font-medium text-tinta">{{ $tarifa->origem->nome }} <span class="text-gray-400">→</span> {{ $tarifa->destino->nome }}</p>
+                        <p class="font-medium text-tinta"><x-ui.rota :origem="$tarifa->origem->nome" :destino="$tarifa->destino->nome" /></p>
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-base font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($tarifa->valor_frete) }}</span>
                             <x-ui.badge :tipo="$tarifa->estaVigente() ? 'sucesso' : 'neutro'">

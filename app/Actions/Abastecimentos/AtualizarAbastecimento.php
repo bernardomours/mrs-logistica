@@ -31,6 +31,8 @@ class AtualizarAbastecimento
             (int) $dados['motorista_id'], (int) $dados['veiculo_id'], $abastecimento->motorista_id, $abastecimento->veiculo_id, $usuario,
         );
 
+        $this->criar->garantirNotaNova($dados['nota_fiscal'] ?? null, $abastecimento->id);
+
         $valores = $this->tripe->completar($dados['litros'] ?? null, $dados['preco_litro'] ?? null, $dados['valor_total'] ?? null);
         $this->criar->validarHodometro($veiculo, (string) $dados['odometro_km'], $dados['km_anterior'] ?? null, $abastecimento->id);
 
@@ -62,6 +64,10 @@ class AtualizarAbastecimento
                 'nota_fiscal' => $dados['nota_fiscal'] ?? null,
                 'observacoes' => $dados['observacoes'] ?? null,
             ]);
+
+            if (($dados['foto_nota'] ?? null) !== null) {
+                $abastecimento->foto_nota = $dados['foto_nota'];
+            }
 
             // Só vale como "digitado à mão" se este for o 1º da cadeia; do contrário a cadeia sobrescreve.
             $abastecimento->km_anterior = $dados['km_anterior'] ?? null;

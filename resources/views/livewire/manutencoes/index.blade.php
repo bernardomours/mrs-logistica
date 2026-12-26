@@ -20,36 +20,36 @@
                 </select>
             </x-ui.field>
         </x-slot:filtro>
+        <x-slot:extra>
+            <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
+            <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
+            <x-ui.field label="Veículo" name="veiculo">
+                <select wire:model.live="veiculo" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
+                </select>
+            </x-ui.field>
+        </x-slot:extra>
     </x-ui.filtros>
 
-    <div class="-mt-3 mb-6 grid gap-4 rounded-2xl border border-borda bg-white p-5 shadow-cartao sm:grid-cols-3">
-        <x-ui.field label="De" name="de"><input type="date" wire:model.live="de" class="campo"></x-ui.field>
-        <x-ui.field label="Até" name="ate"><input type="date" wire:model.live="ate" class="campo"></x-ui.field>
-        <x-ui.field label="Veículo" name="veiculo">
-            <select wire:model.live="veiculo" class="campo">
-                <option value="">Todos</option>
-                @foreach ($veiculos as $v)<option value="{{ $v->id }}">{{ $v->placa }}</option>@endforeach
-            </select>
-        </x-ui.field>
-    </div>
 
-    <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Manutenções</p>
-            <p class="mt-2 text-2xl font-semibold text-tinta">{{ $totais->quantidade }}</p>
+    <div class="faixa mb-6 grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="legenda">Manutenções</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">{{ $totais->quantidade }}</p>
         </div>
         @can('manutencoes.ver_valores')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Peças</p>
-                <p class="mt-2 text-2xl font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($totais->pecas) }}</p>
+            <div>
+                <p class="legenda">Peças</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($totais->pecas) }}</p>
             </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Mão de obra</p>
-                <p class="mt-2 text-2xl font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($totais->mao_de_obra) }}</p>
+            <div>
+                <p class="legenda">Mão de obra</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ \App\Support\Numero::formatar($totais->mao_de_obra) }}</p>
             </div>
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Total gasto</p>
-                <p class="mt-2 text-2xl font-semibold text-roxo-700">R$ {{ \App\Support\Numero::formatar($totais->total) }}</p>
+            <div>
+                <p class="legenda">Total gasto</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">R$ {{ \App\Support\Numero::formatar($totais->total) }}</p>
             </div>
         @endcan
     </div>
@@ -77,7 +77,7 @@
                         @foreach ($manutencoes as $m)
                             <tr wire:key="manutencao-{{ $m->id }}">
                                 <td class="whitespace-nowrap font-medium text-tinta">{{ $m->data_manutencao->format('d/m/Y') }}</td>
-                                <td class="text-gray-600"><span class="font-medium text-tinta">{{ $m->veiculo->placa_formatada }}</span>@if ($m->motorista)<span class="block text-xs">{{ $m->motorista->nome }}</span>@endif</td>
+                                <td class="text-gray-600"><x-ui.placa :valor="$m->veiculo->placa_formatada" />@if ($m->motorista)<span class="mt-1 block text-xs">{{ $m->motorista->nome }}</span>@endif</td>
                                 <td><x-ui.badge :tipo="$m->tipo->tipoDeBadge()">{{ $m->tipo->rotulo() }}</x-ui.badge></td>
                                 <td class="max-w-xs text-gray-600"><span class="line-clamp-2">{{ $m->descricao }}</span>@if ($m->oficina)<span class="block text-xs text-gray-500">{{ $m->oficina }}</span>@endif</td>
                                 @can('manutencoes.ver_valores')
@@ -107,7 +107,7 @@
                     <li wire:key="manutencao-card-{{ $m->id }}" class="space-y-3 p-4">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="font-medium text-tinta">{{ $m->veiculo->placa_formatada }} · {{ $m->data_manutencao->format('d/m/Y') }}</p>
+                                <p class="flex flex-wrap items-center gap-2 font-semibold text-tinta"><x-ui.placa :valor="$m->veiculo->placa_formatada" /> {{ $m->data_manutencao->format('d/m/Y') }}</p>
                                 <p class="line-clamp-2 text-sm text-gray-500">{{ $m->descricao }}</p>
                             </div>
                             <x-ui.badge :tipo="$m->tipo->tipoDeBadge()">{{ $m->tipo->rotulo() }}</x-ui.badge>

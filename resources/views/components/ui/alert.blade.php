@@ -1,16 +1,26 @@
-{{-- Faixa informativa lilás (padrão do modelo visual). Tipos: info, aviso, erro. --}}
-@props(['tipo' => 'info', 'icone' => null])
+{{-- Faixa de mensagem dentro da página. Tipos: info, aviso, erro, sucesso. --}}
+@props(['tipo' => 'info', 'icone' => null, 'titulo' => null])
 
 @php
-    $classes = match ($tipo) {
-        'aviso' => 'border-amber-200 border-l-amber-500 bg-amber-50 text-amber-900',
-        'erro' => 'border-red-200 border-l-red-600 bg-red-50 text-red-900',
-        default => 'border-roxo-100 border-l-roxo-600 bg-roxo-50 text-tinta',
+    [$caixa, $cor] = match ($tipo) {
+        'aviso' => ['border-amber-300 bg-amber-50 text-amber-950', 'text-amber-600'],
+        'erro' => ['border-red-300 bg-red-50 text-red-950', 'text-red-600'],
+        'sucesso' => ['border-emerald-300 bg-emerald-50 text-emerald-950', 'text-emerald-600'],
+        default => ['border-aco-200 bg-aco-50 text-tinta', 'text-aco-600'],
     };
-    $icone ??= $tipo === 'info' ? 'info' : 'alert';
+    $icone ??= match ($tipo) {
+        'aviso', 'erro' => 'alert',
+        'sucesso' => 'check-circle',
+        default => 'info',
+    };
 @endphp
 
-<div {{ $attributes->class(['flex items-start gap-3 border border-l-[3px] px-4 py-3 text-sm', $classes]) }} role="status">
-    <x-ui.icon :name="$icone" class="mt-0.5 size-4 shrink-0 opacity-70" />
-    <div class="min-w-0">{{ $slot }}</div>
+<div {{ $attributes->class(['flex items-start gap-3 rounded-lg border px-4 py-3 text-[13px] leading-relaxed', $caixa]) }} role="{{ $tipo === 'erro' ? 'alert' : 'status' }}">
+    <x-ui.icon :name="$icone" @class(['mt-0.5 size-[18px] shrink-0', $cor]) />
+    <div class="min-w-0 flex-1">
+        @if ($titulo)
+            <p class="font-semibold">{{ $titulo }}</p>
+        @endif
+        {{ $slot }}
+    </div>
 </div>

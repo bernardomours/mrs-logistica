@@ -53,7 +53,7 @@
                         <tr>
                             @foreach (['nome' => 'Filial', 'codigo' => 'Código', 'cidade' => 'Cidade/UF', 'ativo' => 'Situação'] as $coluna => $rotulo)
                                 <th scope="col" @if ($this->ordenarPor === $coluna || ($this->ordenarPor === '' && $coluna === 'nome')) aria-sort="{{ $this->direcao === 'desc' ? 'descending' : 'ascending' }}" @endif>
-                                    <button type="button" wire:click="ordenar('{{ $coluna }}')" class="inline-flex items-center gap-1 uppercase hover:text-roxo-700">
+                                    <button type="button" wire:click="ordenar('{{ $coluna }}')" class="inline-flex items-center gap-1 uppercase hover:text-aco-700">
                                         {{ $rotulo }} <x-ui.icon name="sort" class="size-3.5 opacity-60" />
                                     </button>
                                 </th>

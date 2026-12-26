@@ -42,4 +42,19 @@ final class Texto
     {
         return (string) preg_replace('/\D/', '', (string) $texto);
     }
+
+    /**
+     * Número da nota como será gravado: a chave de acesso (44 dígitos, digitada com ou sem espaços) fica só com
+     * os dígitos, para servir de trava contra nota repetida; qualquer outro texto fica como foi digitado.
+     */
+    public static function notaFiscal(?string $nota): ?string
+    {
+        $nota = trim((string) $nota);
+
+        if ($nota === '') {
+            return null;
+        }
+
+        return preg_match('/^[\d\s.]+$/', $nota) && strlen(self::digitos($nota)) === 44 ? self::digitos($nota) : $nota;
+    }
 }

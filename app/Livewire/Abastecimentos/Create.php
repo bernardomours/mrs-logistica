@@ -3,25 +3,31 @@
 namespace App\Livewire\Abastecimentos;
 
 use App\Actions\Abastecimentos\RecalcularCadeia;
+use App\Livewire\Concerns\ComArlaDaNota;
+use App\Livewire\Concerns\ComFotoDaNota;
 use App\Livewire\Concerns\EmiteToast;
 use App\Livewire\Forms\AbastecimentoForm;
 use App\Models\Abastecimento;
+use App\Models\CompraArla;
 use App\Models\Motorista;
 use App\Models\Posto;
 use App\Models\Veiculo;
 use App\Support\Dinheiro;
 use App\Support\Numero;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Throwable;
 
 #[Layout('components.layouts.app')]
 #[Title('Novo abastecimento')]
 class Create extends Component
 {
-    use EmiteToast;
+    use ComArlaDaNota, ComFotoDaNota, EmiteToast;
 
     public AbastecimentoForm $form;
 
@@ -67,17 +73,113 @@ class Create extends Component
         $this->form->atualizarTripe('valor_total');
     }
 
+    public function updatedFormPostoId(): void
+    {
+        if ($this->form->posto_id !== '') {
+            $this->postoNovo = null;
+        }
+    }
+
     public function salvar(): void
     {
         Gate::authorize('create', Abastecimento::class);
 
-        $abastecimento = $this->form->criar();
+        [$abastecimento, $arla] = $this->gravarComNota(fn (?string $foto) => $this->form->criar($foto));
 
         $this->toastNaProximaPagina(
-            'Abastecimento lançado'.($abastecimento->media_km_l ? ' — média de '.Numero::formatar($abastecimento->media_km_l).' km/l.' : '.')
+            'Abastecimento lançado'.($abastecimento->media_km_l ? ' — média de '.Numero::formatar($abastecimento->media_km_l).' km/l' : '')
+            .($arla !== null ? '. ARLA lançado à parte.' : '.')
         );
 
         $this->redirectRoute('abastecimentos.index', navigate: true);
+    }
+
+    /**
+     * Guarda a foto, cadastra o posto novo lido da nota, grava o abastecimento e, se marcado, o ARLA — tudo junto.
+     *
+     * @param  callable(?string): Abastecimento  $gravar
+     * @return array{0: Abastecimento, 1: ?CompraArla}
+     */
+    protected function gravarComNota(callable $gravar): array
+    {
+        $this->form->validate();
+        $foto = $this->guardarFotoDaNota();
+        $postoEscolhido = $this->form->posto_id;
+
+        try {
+            return DB::transaction(function () use ($gravar, $foto, $postoEscolhido) {
+                $this->form->posto_id = (string) ($this->postoParaGravar($postoEscolhido) ?? '');
+                $abastecimento = $gravar($foto);
+
+                $arla = $this->gravarArla(
+                    Motorista::withoutGlobalScopes()->findOrFail($abastecimento->motorista_id),
+                    Veiculo::withoutGlobalScopes()->findOrFail($abastecimento->veiculo_id),
+                    [
+                        'data_compra' => $abastecimento->data_abastecimento->toDateString(),
+                        'posto_id' => $abastecimento->posto_id,
+                        'nota_fiscal' => $abastecimento->nota_fiscal,
+                        'foto_nota' => $foto ?? $abastecimento->foto_nota,
+                    ],
+                    Auth::user(),
+                );
+
+                return [$abastecimento, $arla];
+            });
+        } catch (Throwable $erro) {
+            $this->form->posto_id = $postoEscolhido;
+            $this->descartarFotoGuardada($foto);
+
+            throw $erro;
+        }
+    }
+
+    protected function autorizarFotoDaNota(): void
+    {
+        $this->form->abastecimento !== null
+            ? Gate::authorize('update', $this->form->abastecimento)
+            : Gate::authorize('create', Abastecimento::class);
+    }
+
+    /** Preenche o formulário com o que foi lido da nota; a pessoa confere antes de salvar. */
+    protected function aplicarNotaLida(array $dados): void
+    {
+        $f = $this->form;
+
+        if ($dados['combustivel'] === null && $dados['arla'] !== null) {
+            $this->addError('fotoNota', 'Esta nota só tem ARLA. Lance em ARLA 32 → Nova compra de ARLA.');
+
+            return;
+        }
+
+        if ($dados['data'] !== null) {
+            $f->data_abastecimento = $dados['data'];
+        }
+
+        if ($dados['chave'] !== null) {
+            $f->nota_fiscal = $dados['chave'];
+        }
+
+        $f->posto_id = $this->postoDaNota($dados['posto']);
+
+        if (($c = $dados['combustivel']) !== null) {
+            $f->combustivel = $c['tipo'];
+            $f->litros = Numero::paraCampo($c['litros'], 3);
+            $f->preco_litro = Numero::paraCampo($c['preco_litro'], 3);
+            $f->valor_total = Numero::paraCampo($c['valor_total']);
+            $f->editados = ['litros', 'valor_total'];
+        }
+
+        if ($dados['placa'] !== null && ($veiculo = Veiculo::query()->where('placa', $dados['placa'])->where('ativo', true)->first()) !== null) {
+            $f->veiculo_id = (string) $veiculo->id;
+            $this->updatedFormVeiculoId();
+        }
+
+        if ($dados['km'] !== null && $f->odometro_km === '') {
+            $f->odometro_km = Numero::paraCampo($dados['km'], 1);
+        }
+
+        $this->preencherArla($dados['arla']);
+        $this->resetErrorBag();
     }
 
     /**
@@ -136,6 +238,7 @@ class Create extends Component
                 ->orderBy('nome')->get(['id', 'nome']),
             'combustiveis' => config('frota.combustiveis'),
             'previa' => $this->previa(),
+            'leituraDisponivel' => $this->leituraDeNotaDisponivel(),
         ];
     }
 

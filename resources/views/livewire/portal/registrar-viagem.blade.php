@@ -6,7 +6,7 @@
     @endif
 
     <form wire:submit="registrar" novalidate class="space-y-4">
-        <section class="space-y-5 rounded-2xl border border-borda bg-white p-4 shadow-cartao sm:p-6">
+        <section class="space-y-5 painel p-4 sm:p-6">
             <div>
                 <h2 class="text-base font-semibold text-tinta">{{ $editando ? 'Editar viagem' : 'Nova viagem' }}</h2>
                 <p class="mt-1 text-sm text-gray-500">Valor pela tarifa da rota. Sujeito à conferência.</p>
@@ -36,9 +36,9 @@
 
             @if ($previa)
                 @if ($previa['frete'] !== null)
-                    <div class="rounded-xl bg-roxo-50 px-4 py-3 text-sm text-tinta">
+                    <div class="rounded-xl bg-aco-50 px-4 py-3 text-sm text-tinta">
                         <p>Frete da tarifa: <strong>R$ {{ Numero::formatar($previa['frete']) }}</strong></p>
-                        <p>Seu faturamento: <strong class="text-roxo-700">R$ {{ Numero::formatar($previa['comissao']) }}</strong></p>
+                        <p>Seu faturamento: <strong class="text-aco-700">R$ {{ Numero::formatar($previa['comissao']) }}</strong></p>
                     </div>
                 @else
                     <div class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Rota sem tarifa. O valor será definido pelo escritório.</div>

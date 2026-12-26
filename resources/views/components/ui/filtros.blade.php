@@ -1,10 +1,13 @@
-{{-- Painel "Filtros" padrão das listagens: busca + situação (ou slot próprio) + limpar. Requer a trait WithFiltros. --}}
-@props(['placeholder' => 'Buscar', 'descricao' => 'Refine a lista com os filtros abaixo.', 'temFiltros' => false])
+{{-- Barra de filtros das listagens: busca + situação (ou slot `filtro`) + limpar; `extra` abre uma segunda linha. Requer a trait WithFiltros. --}}
+@props(['placeholder' => 'Buscar', 'descricao' => null, 'temFiltros' => false])
 
-<x-ui.card title="Filtros" :description="$descricao" class="mb-6">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_auto] lg:items-end">
+<div {{ $attributes->class('painel mb-5') }} role="search" aria-label="Filtros da lista" x-data="{ mais: false }">
+    <div class="grid gap-3 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-end">
         <x-ui.field label="Busca" name="busca">
-            <input type="search" wire:model.live.debounce.300ms="busca" placeholder="{{ $placeholder }}" class="campo">
+            <div class="relative">
+                <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400" />
+                <input type="search" wire:model.live.debounce.300ms="busca" placeholder="{{ $placeholder }}" class="campo pl-9">
+            </div>
         </x-ui.field>
 
         @if (isset($filtro))
@@ -19,6 +22,19 @@
             </x-ui.field>
         @endif
 
-        <button type="button" wire:click="limparFiltros" @disabled(! $temFiltros) class="btn btn-secundario">Limpar filtros</button>
+        <button type="button" wire:click="limparFiltros" @disabled(! $temFiltros) class="btn btn-secundario sm:col-span-2 lg:col-span-1">
+            <x-ui.icon name="x" class="size-4" /> Limpar filtros
+        </button>
     </div>
-</x-ui.card>
+
+    @isset($extra)
+        <button type="button" x-on:click="mais = ! mais" :aria-expanded="mais.toString()" aria-controls="filtros-extra"
+                class="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-gray-100 text-xs font-semibold tracking-[0.06em] text-aco-700 hover:bg-aco-50 lg:hidden">
+            <span x-text="mais ? 'Menos filtros' : 'Mais filtros'">Mais filtros</span>
+            <x-ui.icon name="chevron-down" class="size-4 transition-transform" ::class="mais && 'rotate-180'" />
+        </button>
+        <div id="filtros-extra" class="grid gap-3 border-t border-gray-100 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4" :class="{ 'max-lg:hidden': ! mais }">
+            {{ $extra }}
+        </div>
+    @endisset
+</div>

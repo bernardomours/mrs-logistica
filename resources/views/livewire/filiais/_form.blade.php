@@ -41,7 +41,7 @@
                 <label wire:key="acesso-{{ $opcao->value }}" @class([
                     'flex min-h-11 cursor-pointer items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors',
                     'border-l border-borda-forte' => ! $loop->first,
-                    'bg-roxo-600 text-white' => $form->acesso_responsavel === $opcao->value,
+                    'bg-aco-600 text-white' => $form->acesso_responsavel === $opcao->value,
                     'bg-white text-tinta hover:bg-fundo' => $form->acesso_responsavel !== $opcao->value,
                 ])>
                     <input type="radio" wire:model.live="form.acesso_responsavel" value="{{ $opcao->value }}" class="sr-only">
@@ -56,7 +56,7 @@
 
     <div class="flex items-end">
         <label class="flex items-center gap-2 pb-2 text-sm text-tinta">
-            <input type="checkbox" wire:model="form.ativo" class="size-4 rounded border-borda text-roxo-600 focus:ring-roxo-200">
+            <input type="checkbox" wire:model="form.ativo" class="size-4 rounded border-borda text-aco-600 focus:ring-aco-200">
             Filial ativa
         </label>
     </div>

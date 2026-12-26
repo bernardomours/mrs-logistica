@@ -65,7 +65,7 @@
     </div>
 
     <p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Termos e condições</a>
-        <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-roxo-700 hover:underline">Política de privacidade</a>
+        <a href="{{ route('termos') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Termos e condições</a>
+        <a href="{{ route('privacidade') }}" class="inline-flex min-h-11 items-center font-semibold text-aco-700 hover:underline">Política de privacidade</a>
     </p>
 </div>

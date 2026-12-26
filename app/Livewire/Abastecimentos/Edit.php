@@ -23,9 +23,9 @@ class Edit extends Create
     {
         Gate::authorize('update', $this->form->abastecimento);
 
-        $this->form->atualizar();
+        [, $arla] = $this->gravarComNota(fn (?string $foto) => $this->form->atualizar($foto));
 
-        $this->toastNaProximaPagina('Abastecimento atualizado.');
+        $this->toastNaProximaPagina($arla !== null ? 'Abastecimento atualizado. ARLA lançado à parte.' : 'Abastecimento atualizado.');
 
         $this->redirectRoute('abastecimentos.index', navigate: true);
     }

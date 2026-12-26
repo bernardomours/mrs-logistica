@@ -221,7 +221,7 @@ class ResumoSemanal
             ])->values()->all();
     }
 
-    /** @return array{data: CarbonInterface, posto: ?string, litros: string, preco: string, valor: string, km_inicial: ?string, odometro: string, km: ?string, media: ?string, tanque_cheio: bool} */
+    /** @return array{data: CarbonInterface, posto: ?string, litros: string, preco: string, valor: string, km_inicial: ?string, odometro: string, km: ?string, media: ?string, tanque_cheio: bool, nota: ?string} */
     private function linhaDeAbastecimentoDoPortal(Abastecimento $a): array
     {
         return [
@@ -235,6 +235,7 @@ class ResumoSemanal
             'km' => $a->km_rodados !== null ? (string) $a->km_rodados : null,
             'media' => $a->media_km_l !== null ? (string) $a->media_km_l : null,
             'tanque_cheio' => (bool) $a->tanque_cheio,
+            'nota' => $a->foto_nota ? route('notas-fiscais.abastecimento', $a->id) : null,
         ];
     }
 

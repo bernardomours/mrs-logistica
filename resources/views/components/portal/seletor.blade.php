@@ -1,7 +1,7 @@
 {{-- Seletor de período do portal, no mesmo estilo do fechamento semanal: ◀ período ▶ e "ir para o atual". As ações são métodos do componente Livewire. --}}
 @props(['rotulo', 'detalhe', 'anterior', 'proximo' => null, 'atual' => null, 'atualRotulo' => 'Ir para a semana atual'])
 
-<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-borda bg-white p-3 shadow-cartao sm:p-4">
+<div class="flex flex-wrap items-center justify-between gap-3 painel p-3 sm:p-4">
     <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
         <button type="button" wire:click="{{ $anterior }}" class="btn btn-secundario min-h-11 min-w-11 px-0" aria-label="Período anterior">
             <x-ui.icon name="chevron-left" class="size-4" />

@@ -32,7 +32,7 @@
     </x-ui.page-header>
 
     {{-- Contexto: motorista e semana --}}
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-borda bg-white p-4 shadow-cartao print:hidden">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 painel p-4 print:hidden">
         <div class="w-full sm:w-72">
             <label class="rotulo" for="motorista-folha">Motorista</label>
             <select id="motorista-folha" class="campo" wire:change="trocarMotorista($event.target.value)">
@@ -85,39 +85,39 @@
     </div>
 
     {{-- Caixa-resumo --}}
-    <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="faixa mb-6 grid-cols-2 lg:grid-cols-4">
         @can('viagens.ver_valores')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Faturamento</p>
-                <p class="mt-2 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($totais['faturamento']) }}</p>
-                <p class="text-xs text-gray-500">{{ $totais['viagens'] }} viagem(ns) concluída(s)</p>
+            <div>
+                <p class="legenda">Faturamento</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ Numero::formatar($totais['faturamento']) }}</p>
+                <p class="mt-1 text-xs text-gray-500">{{ $totais['viagens'] }} viagem(ns) concluída(s)</p>
             </div>
         @endcan
         @can('comissoes.ver')
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-                <p class="text-xs font-medium text-gray-500">Comissão do motorista</p>
-                <p class="mt-2 text-xl font-semibold text-roxo-700 sm:text-2xl">R$ {{ Numero::formatar($totais['comissao']) }}</p>
-                <p class="text-xs text-gray-500">A pagar: R$ {{ Numero::formatar($totais['valor_a_pagar']) }}</p>
+            <div>
+                <p class="legenda">Comissão do motorista</p>
+                <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-aco-700">R$ {{ Numero::formatar($totais['comissao']) }}</p>
+                <p class="mt-1 text-xs text-gray-500">A pagar: R$ {{ Numero::formatar($totais['valor_a_pagar']) }}</p>
             </div>
         @endcan
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao">
-            <p class="text-xs font-medium text-gray-500">Abastecimento</p>
-            <p class="mt-2 text-xl font-semibold text-tinta sm:text-2xl">R$ {{ Numero::formatar($totais['abastecimento']) }}</p>
-            <p class="text-xs text-gray-500">{{ Numero::formatar($totais['litros'], 3) }} L · {{ Numero::formatar($totais['km'], 1) }} km</p>
+        <div>
+            <p class="legenda">Abastecimento</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">R$ {{ Numero::formatar($totais['abastecimento']) }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ Numero::formatar($totais['litros'], 3) }} L · {{ Numero::formatar($totais['km'], 1) }} km</p>
         </div>
         @if (auth()->user()->can('viagens.ver_valores') && auth()->user()->can('comissoes.ver'))
-            <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao" title="Faturamento − comissão − abastecimento. Manutenção não entra.">
-                <p class="text-xs font-medium text-gray-500">Líquido da semana</p>
-                <p @class(['mt-2 text-xl font-semibold sm:text-2xl', 'text-emerald-700' => bccomp($totais['liquido'], '0', 2) >= 0, 'text-red-700' => bccomp($totais['liquido'], '0', 2) < 0])>R$ {{ Numero::formatar($totais['liquido']) }}</p>
+            <div title="Faturamento − comissão − abastecimento. Manutenção não entra.">
+                <p class="legenda">Líquido da semana</p>
+                <p @class(['numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold', 'text-emerald-700' => bccomp($totais['liquido'], '0', 2) >= 0, 'text-red-700' => bccomp($totais['liquido'], '0', 2) < 0])>R$ {{ Numero::formatar($totais['liquido']) }}</p>
             </div>
         @endif
-        <div class="rounded-2xl border border-borda bg-white p-4 shadow-cartao" title="Média simples das médias de cada abastecimento (igual à planilha).">
-            <p class="text-xs font-medium text-gray-500">Média da semana</p>
-            <p class="mt-2 text-xl font-semibold text-tinta sm:text-2xl">
+        <div title="Média simples das médias de cada abastecimento (igual à planilha).">
+            <p class="legenda">Média da semana</p>
+            <p class="numero mt-1 text-[22px] whitespace-nowrap sm:text-[26px] leading-none font-semibold text-tinta">
                 {{ $totais['media_simples'] !== null ? Numero::formatar($totais['media_simples'], 2).' km/l' : '—' }}
             </p>
             @if ($totais['media_ponderada'] !== null)
-                <p class="text-xs text-gray-500">Ponderada: {{ Numero::formatar($totais['media_ponderada'], 2) }} km/l</p>
+                <p class="mt-1 text-xs text-gray-500">Ponderada: {{ Numero::formatar($totais['media_ponderada'], 2) }} km/l</p>
             @endif
         </div>
     </div>
@@ -148,8 +148,8 @@
                         @foreach ($resumo->viagens as $viagem)
                             <tr wire:key="fv-{{ $viagem->id }}" @class(['opacity-50' => ! $viagem->status->contaNosTotais()])>
                                 <td class="whitespace-nowrap">{{ $viagem->data_viagem->format('d/m/Y') }}</td>
-                                <td class="text-tinta">{{ $viagem->origem->nome }} <span class="text-gray-400">→</span> {{ $viagem->destino->nome }}</td>
-                                <td class="whitespace-nowrap text-gray-600">{{ $viagem->veiculo->placa_formatada }}</td>
+                                <td class="text-tinta"><x-ui.rota :origem="$viagem->origem->nome" :destino="$viagem->destino->nome" /></td>
+                                <td class="whitespace-nowrap"><x-ui.placa :valor="$viagem->veiculo->placa_formatada" /></td>
                                 @can('viagens.ver_valores')<td class="text-right whitespace-nowrap">R$ {{ Numero::formatar($viagem->valor_frete) }}</td>@endcan
                                 @can('comissoes.ver')<td class="text-right whitespace-nowrap text-gray-600">R$ {{ Numero::formatar($viagem->comissao_valor) }}</td>@endcan
                                 <td><x-ui.badge :tipo="$viagem->status->tipoDeBadge()">{{ $viagem->status->rotulo() }}</x-ui.badge></td>
@@ -157,7 +157,7 @@
                         @endforeach
                     </tbody>
                     <tfoot>
-                        <tr class="bg-roxo-50/60 font-semibold text-tinta">
+                        <tr class="bg-aco-50/60 font-semibold text-tinta">
                             <td colspan="3">TOTAL ({{ $totais['viagens'] }} concluída(s))</td>
                             @can('viagens.ver_valores')<td class="text-right whitespace-nowrap">R$ {{ Numero::formatar($totais['faturamento']) }}</td>@endcan
                             @can('comissoes.ver')<td class="text-right whitespace-nowrap">R$ {{ Numero::formatar($totais['comissao']) }}</td>@endcan
@@ -171,7 +171,7 @@
                 @foreach ($resumo->viagens as $viagem)
                     <li wire:key="fv-card-{{ $viagem->id }}" @class(['space-y-1 p-4', 'opacity-50' => ! $viagem->status->contaNosTotais()])>
                         <div class="flex items-start justify-between gap-3">
-                            <p class="font-medium text-tinta">{{ $viagem->origem->nome }} <span class="text-gray-400">→</span> {{ $viagem->destino->nome }}</p>
+                            <p class="font-medium text-tinta"><x-ui.rota :origem="$viagem->origem->nome" :destino="$viagem->destino->nome" /></p>
                             <x-ui.badge :tipo="$viagem->status->tipoDeBadge()">{{ $viagem->status->rotulo() }}</x-ui.badge>
                         </div>
                         <p class="text-sm text-gray-500">{{ $viagem->data_viagem->format('d/m/Y') }} · {{ $viagem->veiculo->placa_formatada }}</p>
@@ -234,7 +234,7 @@
                         @endforeach
                     </tbody>
                     <tfoot>
-                        <tr class="bg-roxo-50/60 font-semibold text-tinta">
+                        <tr class="bg-aco-50/60 font-semibold text-tinta">
                             <td colspan="2">TOTAL</td>
                             <td class="text-right whitespace-nowrap">{{ Numero::formatar($totais['litros'], 3) }}</td>
                             <td></td>
